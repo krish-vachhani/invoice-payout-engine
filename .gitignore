@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local SQLite database (payout_ledger.json is the committed export)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# Logs
+*.log
+
+# macOS
+.DS_Store
