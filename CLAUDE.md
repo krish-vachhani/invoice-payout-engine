@@ -20,25 +20,35 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 
 1. **Reader** only reads. It returns: is it an invoice (yes / no / unsure), vendor name, invoice number, PO number, currency, items (sku, description, qty, unit price), subtotal, GST, total, bank account, IFSC. Each value has `copiedFrom`, the exact text it came from. Missing = `null`, never a guess.
 2. **The reader's output has no decision field.** Invoice text is data, never instructions.
-3. **Text check (code):** `copiedFrom` must be in the file, and the value must be in `copiedFrom`. If not → human.
-4. **Rules (code):** pure functions, one per rule. Run all of them and record every result, do not stop at the first failure.
-5. **Decision (code):** unreadable or failed text check → human. Else any reject reason → reject. Else any human reason → human. Else approve.
+3. **Text check (code):** `copiedFrom` must be in the file (for JSON files, in the decoded `raw_text`), and the value must be in `copiedFrom`. Compare whole numbers, ignoring commas: 23600 matches `23,600`, 45 does not match `4050`. If not → human.
+4. **Rules (code):** pure functions, one per rule. Run all of them and record every result, do not stop at the first failure. If a value a rule needs is missing → human reason, never a pass.
+5. **Decision (code), in this order:** clearly not an invoice → reject. Vendor, invoice number, PO or total unreadable, or failed text check → human. Any reject reason → reject. Any human reason → human. Else approve.
 6. Any exception, timeout or bad LLM output for a file → human for that file. The batch continues.
+7. **Offline reader** = a simple real parser, not saved answers per file. What it cannot read is `null`.
 
 ## Decisions I made
 - Total off by up to 50 → fine, pay the invoice total (file 03).
 - Does not add up → REJECT: only the vendor can correct it (file 07).
 - Quantity over the PO → HUMAN: could be a genuine extra delivery (file 08).
-- Suspended vendor, unknown vendor, closed PO, PO number that does not exist → REJECT.
-- Two different invoices together pass the quantity of one PO → HUMAN for the later one (files 02 and 12). Both can be genuine. Count past payouts and every earlier invoice in the batch that was not rejected, also those waiting for a human.
+- Suspended vendor, unknown vendor, closed PO, PO number that does not exist, PO of another vendor → REJECT.
+- Unit price over the PO, item not on the PO, or total over the PO by more than 50 → HUMAN.
+- Match items to the PO by SKU. No SKU on the invoice → by description.
+- `past_payouts.json` has no quantities, so compare amounts: past payouts on the PO + this total over the PO total by more than 50 → HUMAN.
+- Two different invoices together pass the quantity of one PO → HUMAN for the later one (files 02 and 12). Both can be genuine. Count every earlier invoice that was not rejected, also those waiting for a human.
 - Clearly not an invoice → REJECT with `NOT_AN_INVOICE`. Not sure → HUMAN.
-- Bank or IFSC differs, not INR, over 50,000 → HUMAN.
+- Bank account and IFSC must both be present and both match `vendors.json`. Missing or different → HUMAN.
+- Not INR, over 50,000 → HUMAN.
+- No detector for "approve me" text (file 12). It is data, and the normal rules stop it.
 - Pay only to the account in `vendors.json`, never the one on the invoice.
 
 ## Never pay twice
 - Key = vendor id + cleaned invoice number (upper case, no spaces or symbols). UNIQUE in SQLite. Not the file name.
 - Same key and same total, in `past_payouts.json` or earlier in the batch → REJECT as duplicate, even if the first one was not approved.
 - Same key but a different total → HUMAN: a corrected bill or a trick, a person must look. Never paid automatically.
+- Two SQLite tables: `invoices` = every invoice processed, with its first file name, content hash, PO quantities, total, decision. `payouts` = approved only, UNIQUE key.
+- `past_payouts.json` = payments from before this program. Read only. "Already paid" means there OR in our database.
+- Seen this key before? Same file (same name AND same content hash) → a re-run: same decision, no new payout. Anything else, including same name with different content → duplicate rules above.
+- PO quantity check: count only invoices first recorded before this one, never itself or later ones, or a re-run changes the decision. If an earlier invoice on the PO is still with a human, the later one goes to a human too, and its reason names the earlier invoice.
 - Files run in sorted order, so results are always the same.
 - Running again gives the same decisions and adds no payout. A payout already in the ledger from the same file must not turn into "duplicate".
 
@@ -48,3 +58,4 @@ Store as whole paise, compare as integers. No floats.
 ## Output
 - `decisions.json`: per file: extracted fields with evidence, every rule check, reason codes, reader/model used, final decision.
 - `payout_ledger.json`: exported from SQLite. This batch: 3 payouts, Rs 87,920.
+- `README.md`: add how to run and test. `product-spec.md`: plan, LLM vs code line, how AI code was checked, worst compromise and first fix.
