@@ -1,6 +1,6 @@
 # Vendor invoice → payout decision engine
 
-Take-home for Applied AI Studio. The task and its 8 business rules are in `README.md`: read it first. Expected answer for every file: `cases.md`.
+Take-home for Applied AI Studio. The task and its 8 business rules are in `ASSIGNMENT.md`: read it first. Expected answer for every file: `cases.md`.
 I (Krish) must explain and extend every line live. Prefer simple, short, readable code over clever code.
 
 ## How to work with me
