@@ -15,6 +15,7 @@ export type InvoiceRecord = {
   failedChecks: string[];
   results: RuleResult[];
   decision: Decision;
+  reasonCodes: string[];
 };
 
 // The few values the rules need from invoices recorded before this one.
@@ -38,6 +39,8 @@ export type Payout = {
   bankAccount: string; // from vendors.json
   ifsc: string; // from vendors.json
 };
+
+export type SavedPayout = Payout & { fileName: string };
 
 export function openDatabase(path = DATABASE_FILE): DatabaseSync {
   // If another run is writing, wait up to 5 seconds for it instead of failing at once.
@@ -149,4 +152,27 @@ export function savePayout(db: DatabaseSync, payout: Payout): void {
     bankAccount,
     ifsc,
   );
+}
+
+export function savedPayouts(db: DatabaseSync): SavedPayout[] {
+  const rows = db
+    .prepare(
+      `
+    SELECT payouts.*, invoices.file_name
+    FROM payouts JOIN invoices ON invoices.id = payouts.invoice_id
+    ORDER BY payouts.invoice_id
+  `,
+    )
+    .all();
+  return rows.map((row) => ({
+    fileName: row.file_name as string,
+    invoiceId: row.invoice_id as number,
+    invoiceKey: row.invoice_key as string,
+    vendorId: row.vendor_id as string,
+    invoiceNumber: row.invoice_number as string,
+    poNumber: row.po_number as string,
+    amount: row.amount_paise as number,
+    bankAccount: row.bank_account as string,
+    ifsc: row.ifsc as string,
+  }));
 }

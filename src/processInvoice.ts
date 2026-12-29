@@ -15,7 +15,7 @@ export type Reader = {
   read: (fileName: string, text: string) => InvoiceRead | Promise<InvoiceRead>;
 };
 
-type ReadFile = Omit<InvoiceRecord, "results" | "decision">; // read, but not judged yet
+type ReadFile = Omit<InvoiceRecord, "results" | "decision" | "reasonCodes">; // read, but not judged yet
 
 export async function processFile(db: DatabaseSync, erp: Erp, path: string, reader: Reader): Promise<InvoiceRecord> {
   const fileName = basename(path);
@@ -54,7 +54,7 @@ function judgeAndSave(db: DatabaseSync, erp: Erp, file: ReadFile): InvoiceRecord
   // This invoice is not saved yet, so everything in the table is earlier.
   const earlierInvoices = recordedInvoices(db);
   const results = RULES.map((rule) => rule({ invoice, erp, earlierInvoices }));
-  const record = { ...file, results, decision: decide(invoice, failedChecks, results) };
+  const record = { ...file, results, ...decide(invoice, failedChecks, results) };
 
   const key = invoiceKey(invoice, erp.vendors);
   const po = findPurchaseOrder(invoice, erp.purchaseOrders);

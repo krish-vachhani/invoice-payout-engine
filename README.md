@@ -5,7 +5,7 @@
 >
 > Why: the code uses Node's built-in SQLite and runs TypeScript files directly, with no build step. Older versions cannot do both without extra flags.
 
-**Status:** the rules, the decision and the database work and are tested. `npm start` does not run the batch yet.
+**Status:** the whole batch runs offline and is tested. The Gemini reader is not built yet.
 
 The original task is in [ASSIGNMENT.md](ASSIGNMENT.md). The expected decision for every file is in [cases.md](cases.md).
 
@@ -18,11 +18,18 @@ npm install
 ## Run
 
 ```sh
-npm start                # reads invoices with Gemini, needs GEMINI_API_KEY in .env
 npm start -- --offline   # no API key needed
+npm start                # will read invoices with Gemini. Not built yet: prints a message and stops
 ```
 
-For now both only print a "not built yet" message.
+It processes every file in `data/incoming` in sorted order, prints a table, and writes two files:
+
+- `decisions.json`: for each file the decision, its reason codes, the extracted fields with the text they were copied from, failed text checks, every rule result, and the reader used.
+- `payout_ledger.json`: every approved payout in the database, with the total.
+
+Amounts are text such as `"23,600.00"`, in the currency of the invoice.
+
+If a file cannot be processed, the batch continues. That file is `ESCALATE_TO_HUMAN` with the code `PROCESSING_ERROR` and the error message.
 
 ## Run again, or start fresh
 

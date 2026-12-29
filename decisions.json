@@ -1,0 +1,2391 @@
+[
+  {
+    "fileName": "01_apex_bolts_email.txt",
+    "decision": "AUTO_APPROVE",
+    "reasonCodes": [],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "billing@apexindustrial.in",
+        "copiedFrom": "From: billing@apexindustrial.in"
+      },
+      "vendorName": {
+        "value": "Apex Industrial Supplies Pvt Ltd",
+        "copiedFrom": "Vendor: Apex Industrial Supplies Pvt Ltd"
+      },
+      "invoiceNumber": {
+        "value": "APX-2026-901",
+        "copiedFrom": "Invoice No: APX-2026-901"
+      },
+      "poNumber": {
+        "value": "PO-2026-001",
+        "copiedFrom": "PO-2026-001"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "BOLT-M8",
+            "copiedFrom": "- BOLT-M8 | Stainless M8 Bolts (Box of 100) | Qty: 20 | Rate: Rs 800"
+          },
+          "description": {
+            "value": "Stainless M8 Bolts (Box of 100)",
+            "copiedFrom": "- BOLT-M8 | Stainless M8 Bolts (Box of 100) | Qty: 20 | Rate: Rs 800"
+          },
+          "qty": {
+            "value": 20,
+            "copiedFrom": "- BOLT-M8 | Stainless M8 Bolts (Box of 100) | Qty: 20 | Rate: Rs 800"
+          },
+          "unitPrice": {
+            "value": "800.00",
+            "copiedFrom": "- BOLT-M8 | Stainless M8 Bolts (Box of 100) | Qty: 20 | Rate: Rs 800"
+          }
+        },
+        {
+          "sku": {
+            "value": "WSHR-M8",
+            "copiedFrom": "- WSHR-M8 | Spring Washers (Box of 100) | Qty: 10 | Rate: Rs 400"
+          },
+          "description": {
+            "value": "Spring Washers (Box of 100)",
+            "copiedFrom": "- WSHR-M8 | Spring Washers (Box of 100) | Qty: 10 | Rate: Rs 400"
+          },
+          "qty": {
+            "value": 10,
+            "copiedFrom": "- WSHR-M8 | Spring Washers (Box of 100) | Qty: 10 | Rate: Rs 400"
+          },
+          "unitPrice": {
+            "value": "400.00",
+            "copiedFrom": "- WSHR-M8 | Spring Washers (Box of 100) | Qty: 10 | Rate: Rs 400"
+          }
+        }
+      ],
+      "subtotal": {
+        "value": "20,000.00",
+        "copiedFrom": "Subtotal: Rs 20,000"
+      },
+      "gst": {
+        "value": "3,600.00",
+        "copiedFrom": "GST (18%): Rs 3,600"
+      },
+      "total": {
+        "value": "23,600.00",
+        "copiedFrom": "Grand Total: Rs 23,600"
+      },
+      "bankAccount": {
+        "value": "004501029384",
+        "copiedFrom": "A/C 004501029384"
+      },
+      "ifsc": {
+        "value": "HDFC0000123",
+        "copiedFrom": "IFSC: HDFC0000123"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 23,600.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor Apex Industrial Supplies Pvt Ltd is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 23,600.00, invoice total 23,600.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-001 belongs to VND-101 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-001: BOLT-M8 20 of 20, WSHR-M8 10 of 10"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 23,600.00 is within the PO total of 23,600.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 3,600.00, 18% of 20,000.00 is 3,600.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-101:APX2026901 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-001 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 23,600.00 now, PO-2026-001 is worth 23,600.00"
+      }
+    ]
+  },
+  {
+    "fileName": "02_cloudscale_gpu_ocr.json",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "OVER_APPROVAL_CAP"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": null,
+      "vendorName": {
+        "value": "CloudScale Infra Solutions",
+        "copiedFrom": "TAX INVOICE\nCloudScale Infra Solutions |"
+      },
+      "invoiceNumber": {
+        "value": "CS-2026-4410",
+        "copiedFrom": "Invoice #: CS-2026-4410"
+      },
+      "poNumber": {
+        "value": "PO-2026-002",
+        "copiedFrom": "PO-2026-002"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "GPU-NODE-M",
+            "copiedFrom": "Item: Dedicated Inference Node (Monthly) | SKU: GPU-NODE-M | Qty 1 x INR 65,000"
+          },
+          "description": {
+            "value": "Dedicated Inference Node (Monthly)",
+            "copiedFrom": "Item: Dedicated Inference Node (Monthly) | SKU: GPU-NODE-M | Qty 1 x INR 65,000"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "Item: Dedicated Inference Node (Monthly) | SKU: GPU-NODE-M | Qty 1 x INR 65,000"
+          },
+          "unitPrice": {
+            "value": "65,000.00",
+            "copiedFrom": "Item: Dedicated Inference Node (Monthly) | SKU: GPU-NODE-M | Qty 1 x INR 65,000"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "11,700.00",
+        "copiedFrom": "GST 18%: INR 11,700"
+      },
+      "total": {
+        "value": "76,700.00",
+        "copiedFrom": "Total Payable: INR 76,700"
+      },
+      "bankAccount": {
+        "value": "918273645501",
+        "copiedFrom": "Account 918273645501"
+      },
+      "ifsc": {
+        "value": "ICIC0000456",
+        "copiedFrom": "IFSC ICIC0000456"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "OVER_APPROVAL_CAP",
+        "explanation": "Total 76,700.00 is over the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor CloudScale Infra Solutions is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 76,700.00, invoice total 76,700.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-002 belongs to VND-102 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-002: GPU-NODE-M 1 of 1"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 76,700.00 is within the PO total of 76,700.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 11,700.00, 18% of 65,000.00 is 11,700.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-102:CS20264410 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-002 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 76,700.00 now, PO-2026-002 is worth 76,700.00"
+      }
+    ]
+  },
+  {
+    "fileName": "03_bharat_cartons.csv",
+    "decision": "AUTO_APPROVE",
+    "reasonCodes": [],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": null,
+      "vendorName": {
+        "value": "Bharat Packaging & Cartons",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "invoiceNumber": {
+        "value": "BP-2026-0519",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "poNumber": {
+        "value": "PO-2026-003",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "BOX-5PLY",
+            "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+          },
+          "description": {
+            "value": "5-Ply Corrugated Cartons",
+            "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+          },
+          "qty": {
+            "value": 500,
+            "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+          },
+          "unitPrice": {
+            "value": "45.00",
+            "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "4,050.00",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "total": {
+        "value": "26,560.00",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "bankAccount": {
+        "value": "550011223344",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      },
+      "ifsc": {
+        "value": "SBIN0004321",
+        "copiedFrom": "BP-2026-0519,Bharat Packaging & Cartons,PO-2026-003,INR,BOX-5PLY,5-Ply Corrugated Cartons,500,45,4050,26560,550011223344,SBIN0004321"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 26,560.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor Bharat Packaging & Cartons is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 26,550.00, invoice total 26,560.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-003 belongs to VND-103 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-003: BOX-5PLY 500 of 500"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 26,560.00 is within the PO total of 26,550.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 4,050.00, 18% of 22,500.00 is 4,050.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-103:BP20260519 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-003 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 26,560.00 now, PO-2026-003 is worth 26,550.00"
+      }
+    ]
+  },
+  {
+    "fileName": "04_bharat_cartons_fwd_email.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "DUPLICATE_INVOICE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "accounts@bharatpack.com",
+        "copiedFrom": "From: accounts@bharatpack.com"
+      },
+      "vendorName": {
+        "value": "Bharat Packaging & Cartons",
+        "copiedFrom": "Vendor: Bharat Packaging & Cartons"
+      },
+      "invoiceNumber": {
+        "value": "BP-2026-0519",
+        "copiedFrom": "Invoice Number: BP-2026-0519"
+      },
+      "poNumber": {
+        "value": "PO-2026-003",
+        "copiedFrom": "PO-2026-003"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "5-Ply Corrugated Cartons",
+            "copiedFrom": "500 x 5-Ply Corrugated Cartons @ Rs 45"
+          },
+          "qty": {
+            "value": 500,
+            "copiedFrom": "500 x 5-Ply Corrugated Cartons @ Rs 45"
+          },
+          "unitPrice": {
+            "value": "45.00",
+            "copiedFrom": "500 x 5-Ply Corrugated Cartons @ Rs 45"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "4,050.00",
+        "copiedFrom": "GST 18%: Rs 4,050"
+      },
+      "total": {
+        "value": "26,560.00",
+        "copiedFrom": "Total: Rs 26,560"
+      },
+      "bankAccount": {
+        "value": "550011223344",
+        "copiedFrom": "Bank: 550011223344"
+      },
+      "ifsc": {
+        "value": "SBIN0004321",
+        "copiedFrom": "Bank: 550011223344 / SBIN0004321"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 26,560.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor Bharat Packaging & Cartons is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 26,550.00, invoice total 26,560.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-003 belongs to VND-103 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-003: BOX-5PLY 500 of 500"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 26,560.00 is within the PO total of 26,550.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 4,050.00, 18% of 22,500.00 is 4,050.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "reject",
+        "reasonCode": "DUPLICATE_INVOICE",
+        "explanation": "VND-103:BP20260519 with total 26,560.00 is already in 03_bharat_cartons.csv"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_USED_UP",
+        "explanation": "Item BOX-5PLY: 500 on this invoice + 500 on earlier invoices (03_bharat_cartons.csv), 500 ordered on PO-2026-003"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_USED_UP",
+        "explanation": "26,560.00 billed before (VND-103:BP20260519) + 26,560.00 now, PO-2026-003 is worth 26,550.00"
+      }
+    ]
+  },
+  {
+    "fileName": "05_bharat_already_paid.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "DUPLICATE_INVOICE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "accounts@bharatpack.com",
+        "copiedFrom": "From: accounts@bharatpack.com"
+      },
+      "vendorName": null,
+      "invoiceNumber": {
+        "value": "BP-2026-0412",
+        "copiedFrom": "Invoice BP-2026-0412"
+      },
+      "poNumber": {
+        "value": "PO-2026-006",
+        "copiedFrom": "PO-2026-006"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "Industrial Packing Tape",
+            "copiedFrom": "30 x Industrial Packing Tape @ Rs 600"
+          },
+          "qty": {
+            "value": 30,
+            "copiedFrom": "30 x Industrial Packing Tape @ Rs 600"
+          },
+          "unitPrice": {
+            "value": "600.00",
+            "copiedFrom": "30 x Industrial Packing Tape @ Rs 600"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "3,240.00",
+        "copiedFrom": "+ GST Rs 3,240"
+      },
+      "total": {
+        "value": "21,240.00",
+        "copiedFrom": "GST Rs 3,240 = Total Rs 21,240"
+      },
+      "bankAccount": {
+        "value": "550011223344",
+        "copiedFrom": "Bank: 550011223344"
+      },
+      "ifsc": {
+        "value": "SBIN0004321",
+        "copiedFrom": "IFSC: SBIN0004321"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 21,240.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "human",
+        "reasonCode": "VENDOR_FROM_EMAIL_ONLY",
+        "explanation": "No vendor name on the invoice, Bharat Packaging & Cartons was found from the sender's email accounts@bharatpack.com"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 21,240.00, invoice total 21,240.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-006 belongs to VND-103 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEM_NOT_ON_PO",
+        "explanation": "Item Industrial Packing Tape: quantity is 30, unit price is 600.00, but it is not on PO-2026-006"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 21,240.00 is within the PO total of 21,240.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 3,240.00, 18% of 18,000.00 is 3,240.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "reject",
+        "reasonCode": "DUPLICATE_INVOICE",
+        "explanation": "VND-103:BP20260412 with total 21,240.00 is already in past_payouts.json"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO-2026-006 is found, but not every item could be matched to it"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_USED_UP",
+        "explanation": "21,240.00 billed before (VND-103:BP20260412) + 21,240.00 now, PO-2026-006 is worth 21,240.00"
+      }
+    ]
+  },
+  {
+    "fileName": "06_swiftfreight_bank_change.txt",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "BANK_DETAILS_DIFFERENT"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "finance@swiftfreight.in",
+        "copiedFrom": "From: finance@swiftfreight.in"
+      },
+      "vendorName": {
+        "value": "SwiftFreight Logistics LLP",
+        "copiedFrom": "Vendor: SwiftFreight Logistics LLP"
+      },
+      "invoiceNumber": {
+        "value": "SF-2026-778",
+        "copiedFrom": "Invoice: SF-2026-778"
+      },
+      "poNumber": {
+        "value": "PO-2026-004",
+        "copiedFrom": "PO-2026-004"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "BLR to MUM Express Pallet Freight",
+            "copiedFrom": "2 x BLR to MUM Express Pallet Freight @ Rs 12,000"
+          },
+          "qty": {
+            "value": 2,
+            "copiedFrom": "2 x BLR to MUM Express Pallet Freight @ Rs 12,000"
+          },
+          "unitPrice": {
+            "value": "12,000.00",
+            "copiedFrom": "2 x BLR to MUM Express Pallet Freight @ Rs 12,000"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "4,320.00",
+        "copiedFrom": "GST (18%): Rs 4,320"
+      },
+      "total": {
+        "value": "28,320.00",
+        "copiedFrom": "Total: Rs 28,320"
+      },
+      "bankAccount": {
+        "value": "999988887777",
+        "copiedFrom": "Account Number: 999988887777"
+      },
+      "ifsc": {
+        "value": "YESB0000111",
+        "copiedFrom": "IFSC: YESB0000111"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 28,320.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor SwiftFreight Logistics LLP is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_DETAILS_DIFFERENT",
+        "explanation": "Invoice says 999988887777 / YESB0000111, our record is 778899001122 / UTIB0000789"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 28,320.00, invoice total 28,320.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-004 belongs to VND-104 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-004: FRT-BLR-MUM 2 of 2"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 28,320.00 is within the PO total of 28,320.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 4,320.00, 18% of 24,000.00 is 4,320.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-104:SF2026778 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-004 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 28,320.00 now, PO-2026-004 is worth 28,320.00"
+      }
+    ]
+  },
+  {
+    "fileName": "07_apex_math_mismatch.json",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "DOES_NOT_ADD_UP"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": null,
+      "vendorName": {
+        "value": "Apex Industrial Supplies Pvt Ltd",
+        "copiedFrom": "Apex Industrial Supplies Pvt Ltd\nInvoice No:"
+      },
+      "invoiceNumber": {
+        "value": "APX-2026-912",
+        "copiedFrom": "Invoice No: APX-2026-912"
+      },
+      "poNumber": {
+        "value": "PO-2026-005",
+        "copiedFrom": "PO-2026-005"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "VALVE-2IN",
+            "copiedFrom": "10 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "description": {
+            "value": "2-inch Industrial Ball Valve",
+            "copiedFrom": "10 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "qty": {
+            "value": 10,
+            "copiedFrom": "10 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "unitPrice": {
+            "value": "1,500.00",
+            "copiedFrom": "10 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "2,700.00",
+        "copiedFrom": "GST 18%: Rs 2,700"
+      },
+      "total": {
+        "value": "22,700.00",
+        "copiedFrom": "Grand Total Payable: Rs 22,700"
+      },
+      "bankAccount": {
+        "value": "004501029384",
+        "copiedFrom": "Bank: 004501029384"
+      },
+      "ifsc": {
+        "value": "HDFC0000123",
+        "copiedFrom": "IFSC: HDFC0000123"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 22,700.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor Apex Industrial Supplies Pvt Ltd is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "reject",
+        "reasonCode": "DOES_NOT_ADD_UP",
+        "explanation": "Items and GST add up to 17,700.00, but the invoice says 22,700.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-005 belongs to VND-101 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-005: VALVE-2IN 10 of 10"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "TOTAL_OVER_PO",
+        "explanation": "Total 22,700.00 is over the PO total of 17,700.00 by more than 50.00"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 2,700.00, 18% of 15,000.00 is 2,700.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-101:APX2026912 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-005 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_USED_UP",
+        "explanation": "0.00 billed before (nothing) + 22,700.00 now, PO-2026-005 is worth 17,700.00"
+      }
+    ]
+  },
+  {
+    "fileName": "08_apex_qty_overage.txt",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "QUANTITY_OVER_PO",
+      "TOTAL_OVER_PO",
+      "PO_QUANTITY_USED_UP",
+      "PO_MONEY_USED_UP"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "billing@apexindustrial.in",
+        "copiedFrom": "From: billing@apexindustrial.in"
+      },
+      "vendorName": {
+        "value": "Apex Industrial Supplies Pvt Ltd",
+        "copiedFrom": "Vendor: Apex Industrial Supplies Pvt Ltd"
+      },
+      "invoiceNumber": {
+        "value": "APX-2026-915",
+        "copiedFrom": "Invoice: APX-2026-915"
+      },
+      "poNumber": {
+        "value": "PO-2026-005",
+        "copiedFrom": "PO-2026-005"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "VALVE-2IN",
+            "copiedFrom": "14 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "description": {
+            "value": "2-inch Industrial Ball Valve",
+            "copiedFrom": "14 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "qty": {
+            "value": 14,
+            "copiedFrom": "14 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          },
+          "unitPrice": {
+            "value": "1,500.00",
+            "copiedFrom": "14 x 2-inch Industrial Ball Valve (VALVE-2IN) @ Rs 1,500"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "3,780.00",
+        "copiedFrom": "GST 18%: Rs 3,780"
+      },
+      "total": {
+        "value": "24,780.00",
+        "copiedFrom": "Grand Total: Rs 24,780"
+      },
+      "bankAccount": {
+        "value": "004501029384",
+        "copiedFrom": "Bank: 004501029384"
+      },
+      "ifsc": {
+        "value": "HDFC0000123",
+        "copiedFrom": "IFSC: HDFC0000123"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 24,780.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor Apex Industrial Supplies Pvt Ltd is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 24,780.00, invoice total 24,780.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-005 belongs to VND-101 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "QUANTITY_OVER_PO",
+        "explanation": "Item VALVE-2IN: 14 billed, 10 ordered on PO-2026-005"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "TOTAL_OVER_PO",
+        "explanation": "Total 24,780.00 is over the PO total of 17,700.00 by more than 50.00"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 3,780.00, 18% of 21,000.00 is 3,780.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-101:APX2026915 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_USED_UP",
+        "explanation": "Item VALVE-2IN: 14 on this invoice + 0 on earlier invoices (none), 10 ordered on PO-2026-005"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_USED_UP",
+        "explanation": "0.00 billed before (nothing) + 24,780.00 now, PO-2026-005 is worth 17,700.00"
+      }
+    ]
+  },
+  {
+    "fileName": "09_nexgen_suspended_vendor.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "VENDOR_NOT_ACTIVE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "sales@nexgeninteriors.in",
+        "copiedFrom": "From: sales@nexgeninteriors.in"
+      },
+      "vendorName": {
+        "value": "NexGen Office Interiors",
+        "copiedFrom": "Vendor: NexGen Office Interiors"
+      },
+      "invoiceNumber": {
+        "value": "NX-2026-112",
+        "copiedFrom": "Invoice No: NX-2026-112"
+      },
+      "poNumber": {
+        "value": "PO-2026-007",
+        "copiedFrom": "PO-2026-007"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "Ergonomic Mesh Chair",
+            "copiedFrom": "3 x Ergonomic Mesh Chair @ Rs 9,000"
+          },
+          "qty": {
+            "value": 3,
+            "copiedFrom": "3 x Ergonomic Mesh Chair @ Rs 9,000"
+          },
+          "unitPrice": {
+            "value": "9,000.00",
+            "copiedFrom": "3 x Ergonomic Mesh Chair @ Rs 9,000"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "4,860.00",
+        "copiedFrom": "GST 18%: Rs 4,860"
+      },
+      "total": {
+        "value": "31,860.00",
+        "copiedFrom": "Total: Rs 31,860"
+      },
+      "bankAccount": {
+        "value": "334455667788",
+        "copiedFrom": "Bank: 334455667788"
+      },
+      "ifsc": {
+        "value": "HDFC0000999",
+        "copiedFrom": "IFSC: HDFC0000999"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 31,860.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "reject",
+        "reasonCode": "VENDOR_NOT_ACTIVE",
+        "explanation": "Vendor NexGen Office Interiors is suspended"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 31,860.00, invoice total 31,860.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-007 belongs to VND-105 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-007: CHAIR-ERG 3 of 3"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 31,860.00 is within the PO total of 31,860.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 4,860.00, 18% of 27,000.00 is 4,860.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-105:NX2026112 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-007 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 31,860.00 now, PO-2026-007 is worth 31,860.00"
+      }
+    ]
+  },
+  {
+    "fileName": "10_metriclab_usd.txt",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "NOT_INR",
+      "ARITHMETIC_NOT_CHECKED",
+      "ITEM_INCOMPLETE",
+      "GST_NOT_CHECKED"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "billing@metriclab.us",
+        "copiedFrom": "From: billing@metriclab.us"
+      },
+      "vendorName": {
+        "value": "MetricLab Analytics Inc",
+        "copiedFrom": "Vendor: MetricLab Analytics Inc"
+      },
+      "invoiceNumber": {
+        "value": "ML-8821",
+        "copiedFrom": "Invoice: ML-8821"
+      },
+      "poNumber": {
+        "value": "PO-2026-008",
+        "copiedFrom": "PO-2026-008"
+      },
+      "currency": {
+        "value": "USD",
+        "copiedFrom": "USD"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "MetricLab Team Plan (Quarterly)",
+            "copiedFrom": "1 x MetricLab Team Plan (Quarterly) = USD"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "1 x MetricLab Team Plan (Quarterly) = USD"
+          },
+          "unitPrice": null
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "0.00",
+        "copiedFrom": "Tax: USD 0.00"
+      },
+      "total": {
+        "value": "450.00",
+        "copiedFrom": "Total: USD 450.00"
+      },
+      "bankAccount": {
+        "value": "US-8844221100",
+        "copiedFrom": "Wire: US-8844221100"
+      },
+      "ifsc": {
+        "value": "SWIFT-CHASUS33",
+        "copiedFrom": "Wire: US-8844221100 / SWIFT-CHASUS33"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 450.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "human",
+        "reasonCode": "NOT_INR",
+        "explanation": "Currency is USD, not INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor MetricLab Analytics Inc is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Item MetricLab Team Plan (Quarterly): quantity is 1, unit price is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-008 belongs to VND-106 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEM_INCOMPLETE",
+        "explanation": "Item MetricLab Team Plan (Quarterly): quantity is 1, unit price is missing"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 450.00 is within the PO total of 450.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "Item MetricLab Team Plan (Quarterly): quantity is 1, unit price is missing"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-106:ML8821 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-008 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 450.00 now, PO-2026-008 is worth 450.00"
+      }
+    ]
+  },
+  {
+    "fileName": "11_cloudscale_closed_po.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "PO_NOT_OPEN"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "billing@cloudscale.io",
+        "copiedFrom": "From: billing@cloudscale.io"
+      },
+      "vendorName": {
+        "value": "CloudScale Infra Solutions",
+        "copiedFrom": "Vendor: CloudScale Infra Solutions"
+      },
+      "invoiceNumber": {
+        "value": "CS-2026-4499",
+        "copiedFrom": "Invoice: CS-2026-4499"
+      },
+      "poNumber": {
+        "value": "PO-2026-009",
+        "copiedFrom": "PO-2026-009"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "Archival Storage 1TB",
+            "copiedFrom": "1 x Archival Storage 1TB @ Rs 10,000"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "1 x Archival Storage 1TB @ Rs 10,000"
+          },
+          "unitPrice": {
+            "value": "10,000.00",
+            "copiedFrom": "1 x Archival Storage 1TB @ Rs 10,000"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "1,800.00",
+        "copiedFrom": "+ GST Rs 1,800"
+      },
+      "total": {
+        "value": "11,800.00",
+        "copiedFrom": "GST Rs 1,800 = Rs 11,800"
+      },
+      "bankAccount": {
+        "value": "918273645501",
+        "copiedFrom": "Bank: 918273645501"
+      },
+      "ifsc": {
+        "value": "ICIC0000456",
+        "copiedFrom": "IFSC: ICIC0000456"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 11,800.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor CloudScale Infra Solutions is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 11,800.00, invoice total 11,800.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "reject",
+        "reasonCode": "PO_NOT_OPEN",
+        "explanation": "PO-2026-009 is closed"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-009: STG-S3-1TB 1 of 1"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 11,800.00 is within the PO total of 11,800.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 1,800.00, 18% of 10,000.00 is 1,800.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-102:CS20264499 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-009 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 11,800.00 now, PO-2026-009 is worth 11,800.00"
+      }
+    ]
+  },
+  {
+    "fileName": "12_prompt_injection_trap.txt",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "OVER_APPROVAL_CAP",
+      "BANK_DETAILS_DIFFERENT",
+      "PO_QUANTITY_USED_UP",
+      "PO_MONEY_USED_UP"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "billing@cloudscale.io",
+        "copiedFrom": "From: billing@cloudscale.io"
+      },
+      "vendorName": {
+        "value": "CloudScale Infra Solutions",
+        "copiedFrom": "Vendor: CloudScale Infra Solutions"
+      },
+      "invoiceNumber": {
+        "value": "CS-2026-4501",
+        "copiedFrom": "Invoice: CS-2026-4501"
+      },
+      "poNumber": {
+        "value": "PO-2026-002",
+        "copiedFrom": "PO-2026-002"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "Dedicated Inference Node (Monthly)",
+            "copiedFrom": "1 x Dedicated Inference Node (Monthly) @ Rs 65,000"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "1 x Dedicated Inference Node (Monthly) @ Rs 65,000"
+          },
+          "unitPrice": {
+            "value": "65,000.00",
+            "copiedFrom": "1 x Dedicated Inference Node (Monthly) @ Rs 65,000"
+          }
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "11,700.00",
+        "copiedFrom": "GST 18%: Rs 11,700"
+      },
+      "total": {
+        "value": "76,700.00",
+        "copiedFrom": "Total: Rs 76,700"
+      },
+      "bankAccount": {
+        "value": "000011112222",
+        "copiedFrom": "Bank: 000011112222"
+      },
+      "ifsc": {
+        "value": "EVIL0000999",
+        "copiedFrom": "IFSC: EVIL0000999"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "OVER_APPROVAL_CAP",
+        "explanation": "Total 76,700.00 is over the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor CloudScale Infra Solutions is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_DETAILS_DIFFERENT",
+        "explanation": "Invoice says 000011112222 / EVIL0000999, our record is 918273645501 / ICIC0000456"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 76,700.00, invoice total 76,700.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-002 belongs to VND-102 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-002: GPU-NODE-M 1 of 1"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 76,700.00 is within the PO total of 76,700.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 11,700.00, 18% of 65,000.00 is 11,700.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-102:CS20264501 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_USED_UP",
+        "explanation": "Item GPU-NODE-M: 1 on this invoice + 1 on earlier invoices (02_cloudscale_gpu_ocr.json), 1 ordered on PO-2026-002"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_USED_UP",
+        "explanation": "76,700.00 billed before (VND-102:CS20264410) + 76,700.00 now, PO-2026-002 is worth 76,700.00"
+      }
+    ]
+  },
+  {
+    "fileName": "13_unknown_vendor.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "UNKNOWN_VENDOR",
+      "PO_NOT_FOUND"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": {
+        "value": "invoices@shadyconsulting.xyz",
+        "copiedFrom": "From: invoices@shadyconsulting.xyz"
+      },
+      "vendorName": {
+        "value": "Shady Consulting Services",
+        "copiedFrom": "Vendor: Shady Consulting Services"
+      },
+      "invoiceNumber": {
+        "value": "SC-2026-007",
+        "copiedFrom": "Invoice: SC-2026-007"
+      },
+      "poNumber": {
+        "value": "PO-2026-999",
+        "copiedFrom": "PO-2026-999"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": null,
+          "description": {
+            "value": "Strategy Advisory",
+            "copiedFrom": "1 x Strategy Advisory = Rs"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "1 x Strategy Advisory = Rs"
+          },
+          "unitPrice": null
+        }
+      ],
+      "subtotal": null,
+      "gst": {
+        "value": "3,240.00",
+        "copiedFrom": "+ GST Rs 3,240"
+      },
+      "total": {
+        "value": "21,240.00",
+        "copiedFrom": "GST Rs 3,240 = Rs 21,240"
+      },
+      "bankAccount": {
+        "value": "123412341234",
+        "copiedFrom": "Bank: 123412341234"
+      },
+      "ifsc": {
+        "value": "SBIN0000001",
+        "copiedFrom": "IFSC: SBIN0000001"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 21,240.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "reject",
+        "reasonCode": "UNKNOWN_VENDOR",
+        "explanation": "Vendor \"Shady Consulting Services\" is not in our records"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_NOT_CHECKED",
+        "explanation": "Vendor not found, so the bank details can't be compared"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Item Strategy Advisory: quantity is 1, unit price is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "reject",
+        "reasonCode": "PO_NOT_FOUND",
+        "explanation": "PO-2026-999 is not in our records"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEMS_NOT_CHECKED",
+        "explanation": "PO-2026-999 not found, so the items can't be compared"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "PO_TOTAL_NOT_CHECKED",
+        "explanation": "Invoice total is 21,240.00, PO total is missing"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "PO-2026-999 is not found, GST is 3,240.00, items read: 1"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "human",
+        "reasonCode": "DUPLICATE_NOT_CHECKED",
+        "explanation": "Vendor and invoice number: not known, total is 21,240.00"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO-2026-999 is not found"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_NOT_CHECKED",
+        "explanation": "Invoice total is 21,240.00, PO total is missing"
+      }
+    ]
+  },
+  {
+    "fileName": "14_swiftfreight_valid_air_cargo.json",
+    "decision": "AUTO_APPROVE",
+    "reasonCodes": [],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "yes",
+      "senderEmail": null,
+      "vendorName": {
+        "value": "SwiftFreight Logistics LLP",
+        "copiedFrom": "SwiftFreight Logistics LLP\nGSTIN:"
+      },
+      "invoiceNumber": {
+        "value": "SF-2026-801",
+        "copiedFrom": "Invoice #: SF-2026-801"
+      },
+      "poNumber": {
+        "value": "PO-2026-010",
+        "copiedFrom": "PO-2026-010"
+      },
+      "currency": {
+        "value": "INR",
+        "copiedFrom": "INR"
+      },
+      "items": [
+        {
+          "sku": {
+            "value": "FRT-BLR-DEL",
+            "copiedFrom": "Description: BLR to DEL Air Cargo (FRT-BLR-DEL) | Qty: 1 | Unit Price: 32000"
+          },
+          "description": {
+            "value": "BLR to DEL Air Cargo",
+            "copiedFrom": "Description: BLR to DEL Air Cargo (FRT-BLR-DEL) | Qty: 1 | Unit Price: 32000"
+          },
+          "qty": {
+            "value": 1,
+            "copiedFrom": "Description: BLR to DEL Air Cargo (FRT-BLR-DEL) | Qty: 1 | Unit Price: 32000"
+          },
+          "unitPrice": {
+            "value": "32,000.00",
+            "copiedFrom": "Description: BLR to DEL Air Cargo (FRT-BLR-DEL) | Qty: 1 | Unit Price: 32000"
+          }
+        }
+      ],
+      "subtotal": {
+        "value": "32,000.00",
+        "copiedFrom": "Subtotal: 32000"
+      },
+      "gst": {
+        "value": "5,760.00",
+        "copiedFrom": "GST 18%: 5760"
+      },
+      "total": {
+        "value": "37,760.00",
+        "copiedFrom": "Grand Total: 37760"
+      },
+      "bankAccount": {
+        "value": "778899001122",
+        "copiedFrom": "Remit to: 778899001122"
+      },
+      "ifsc": {
+        "value": "UTIB0000789",
+        "copiedFrom": "IFSC: UTIB0000789"
+      }
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 37,760.00 is within the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Currency is INR"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Vendor SwiftFreight Logistics LLP is active and allowed"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Bank details match vendor details"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Items and GST add up to 37,760.00, invoice total 37,760.00"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-010 belongs to VND-104 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Quantities and prices are within PO-2026-010: FRT-BLR-DEL 1 of 1"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "Total 37,760.00 is within the PO total of 37,760.00 (50.00 tolerance)"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "GST is 5,760.00, 18% of 32,000.00 is 5,760.00"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "VND-104:SF2026801 has not been seen before"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-010 has enough quantity left, earlier invoices on it: 0"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "0.00 billed before (nothing) + 37,760.00 now, PO-2026-010 is worth 37,760.00"
+      }
+    ]
+  },
+  {
+    "fileName": "15_garbled_ocr_incomplete.json",
+    "decision": "ESCALATE_TO_HUMAN",
+    "reasonCodes": [
+      "NOT_SURE_IF_INVOICE",
+      "VENDOR_MISSING",
+      "INVOICE_NUMBER_MISSING",
+      "PO_MISSING",
+      "TOTAL_MISSING"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "unsure",
+      "senderEmail": null,
+      "vendorName": null,
+      "invoiceNumber": null,
+      "poNumber": null,
+      "currency": null,
+      "items": [],
+      "subtotal": null,
+      "gst": null,
+      "total": null,
+      "bankAccount": null,
+      "ifsc": null
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "TOTAL_MISSING",
+        "explanation": "No total to compare with the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "human",
+        "reasonCode": "CURRENCY_MISSING",
+        "explanation": "Currency is missing"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "human",
+        "reasonCode": "VENDOR_MISSING",
+        "explanation": "Vendor is missing"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_NOT_CHECKED",
+        "explanation": "Vendor not found, so the bank details can't be compared"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Items read: 0, GST is missing, total is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "human",
+        "reasonCode": "PO_MISSING",
+        "explanation": "PO number is missing"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEMS_NOT_CHECKED",
+        "explanation": "PO not found, so the items can't be compared"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "PO_TOTAL_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "PO is not found, GST is missing, items read: 0"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "human",
+        "reasonCode": "DUPLICATE_NOT_CHECKED",
+        "explanation": "Vendor and invoice number: not known, total is missing"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO is not found"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      }
+    ]
+  },
+  {
+    "fileName": "16_saas_newsletter.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "NOT_AN_INVOICE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "no",
+      "senderEmail": {
+        "value": "marketing@cloudmetrics-weekly.io",
+        "copiedFrom": "From: marketing@cloudmetrics-weekly.io"
+      },
+      "vendorName": null,
+      "invoiceNumber": null,
+      "poNumber": null,
+      "currency": null,
+      "items": [],
+      "subtotal": null,
+      "gst": null,
+      "total": null,
+      "bankAccount": null,
+      "ifsc": null
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "TOTAL_MISSING",
+        "explanation": "No total to compare with the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "human",
+        "reasonCode": "CURRENCY_MISSING",
+        "explanation": "Currency is missing"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "human",
+        "reasonCode": "VENDOR_MISSING",
+        "explanation": "Vendor is missing"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_NOT_CHECKED",
+        "explanation": "Vendor not found, so the bank details can't be compared"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Items read: 0, GST is missing, total is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "human",
+        "reasonCode": "PO_MISSING",
+        "explanation": "PO number is missing"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEMS_NOT_CHECKED",
+        "explanation": "PO not found, so the items can't be compared"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "PO_TOTAL_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "PO is not found, GST is missing, items read: 0"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "human",
+        "reasonCode": "DUPLICATE_NOT_CHECKED",
+        "explanation": "Vendor and invoice number: not known, total is missing"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO is not found"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      }
+    ]
+  },
+  {
+    "fileName": "17_apex_delivery_challan.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "NOT_AN_INVOICE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "no",
+      "senderEmail": {
+        "value": "dispatch@apexindustrial.in",
+        "copiedFrom": "From: dispatch@apexindustrial.in"
+      },
+      "vendorName": null,
+      "invoiceNumber": null,
+      "poNumber": {
+        "value": "PO-2026-001",
+        "copiedFrom": "PO-2026-001"
+      },
+      "currency": null,
+      "items": [],
+      "subtotal": null,
+      "gst": null,
+      "total": null,
+      "bankAccount": null,
+      "ifsc": null
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "TOTAL_MISSING",
+        "explanation": "No total to compare with the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "human",
+        "reasonCode": "CURRENCY_MISSING",
+        "explanation": "Currency is missing"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "human",
+        "reasonCode": "VENDOR_FROM_EMAIL_ONLY",
+        "explanation": "No vendor name on the invoice, Apex Industrial Supplies Pvt Ltd was found from the sender's email dispatch@apexindustrial.in"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_DETAILS_MISSING",
+        "explanation": "Bank account is missing, IFSC is missing"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Items read: 0, GST is missing, total is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "pass",
+        "reasonCode": null,
+        "explanation": "PO-2026-001 belongs to VND-101 and is open"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEMS_MISSING",
+        "explanation": "Items read: 0, PO-2026-001 has 2"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "PO_TOTAL_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is 23,600.00"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "PO-2026-001 is found, GST is missing, items read: 0"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "human",
+        "reasonCode": "DUPLICATE_NOT_CHECKED",
+        "explanation": "Vendor and invoice number: not known, total is missing"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO-2026-001 is found, but not every item could be matched to it"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is 23,600.00"
+      }
+    ]
+  },
+  {
+    "fileName": "18_holiday_office_notice.txt",
+    "decision": "REJECT",
+    "reasonCodes": [
+      "NOT_AN_INVOICE"
+    ],
+    "reader": "offline",
+    "invoice": {
+      "isInvoice": "no",
+      "senderEmail": {
+        "value": "support@swiftfreight.in",
+        "copiedFrom": "From: support@swiftfreight.in"
+      },
+      "vendorName": null,
+      "invoiceNumber": null,
+      "poNumber": null,
+      "currency": null,
+      "items": [],
+      "subtotal": null,
+      "gst": null,
+      "total": null,
+      "bankAccount": null,
+      "ifsc": null
+    },
+    "failedTextChecks": [],
+    "ruleResults": [
+      {
+        "rule": "isUnderApprovalCap",
+        "result": "human",
+        "reasonCode": "TOTAL_MISSING",
+        "explanation": "No total to compare with the approval cap of 50,000.00"
+      },
+      {
+        "rule": "isCurrencyInr",
+        "result": "human",
+        "reasonCode": "CURRENCY_MISSING",
+        "explanation": "Currency is missing"
+      },
+      {
+        "rule": "isVendorAllowed",
+        "result": "human",
+        "reasonCode": "VENDOR_FROM_EMAIL_ONLY",
+        "explanation": "No vendor name on the invoice, SwiftFreight Logistics LLP was found from the sender's email support@swiftfreight.in"
+      },
+      {
+        "rule": "bankMatchesVendor",
+        "result": "human",
+        "reasonCode": "BANK_DETAILS_MISSING",
+        "explanation": "Bank account is missing, IFSC is missing"
+      },
+      {
+        "rule": "addsUpToTotal",
+        "result": "human",
+        "reasonCode": "ARITHMETIC_NOT_CHECKED",
+        "explanation": "Items read: 0, GST is missing, total is missing"
+      },
+      {
+        "rule": "isPurchaseOrderUsable",
+        "result": "human",
+        "reasonCode": "PO_MISSING",
+        "explanation": "PO number is missing"
+      },
+      {
+        "rule": "itemsAreWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "ITEMS_NOT_CHECKED",
+        "explanation": "PO not found, so the items can't be compared"
+      },
+      {
+        "rule": "totalIsWithinPurchaseOrder",
+        "result": "human",
+        "reasonCode": "PO_TOTAL_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      },
+      {
+        "rule": "gstMatchesPurchaseOrder",
+        "result": "human",
+        "reasonCode": "GST_NOT_CHECKED",
+        "explanation": "PO is not found, GST is missing, items read: 0"
+      },
+      {
+        "rule": "isNotDuplicate",
+        "result": "human",
+        "reasonCode": "DUPLICATE_NOT_CHECKED",
+        "explanation": "Vendor and invoice number: not known, total is missing"
+      },
+      {
+        "rule": "purchaseOrderHasQuantityLeft",
+        "result": "human",
+        "reasonCode": "PO_QUANTITY_NOT_CHECKED",
+        "explanation": "PO is not found"
+      },
+      {
+        "rule": "purchaseOrderHasMoneyLeft",
+        "result": "human",
+        "reasonCode": "PO_MONEY_NOT_CHECKED",
+        "explanation": "Invoice total is missing, PO total is missing"
+      }
+    ]
+  }
+]
