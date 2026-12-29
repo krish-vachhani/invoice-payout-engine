@@ -117,10 +117,48 @@ export function bankMatchesVendor({ invoice, erp }: RuleInput): RuleResult {
   return pass(rule, "Bank details matches vendor details");
 }
 
+const ROUNDING_TOLERANCE = 50_00; // Rs 50 in paise, next to APPROVAL_CAP
+
+export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
+  const rule = "addsUpToTotal";
+
+  if (invoice.items.length === 0 || !invoice.gst || !invoice.total) {
+    return human(
+      rule,
+      "ARITHMETIC_NOT_CHECKED",
+      "There is an issue with items or GST or Total",
+    );
+  }
+  let sum = 0;
+  for (const item of invoice.items) {
+    if (!item.qty || !item.unitPrice) {
+      return human(
+        rule,
+        "ARITHMETIC_NOT_CHECKED",
+        "There is an issue with quantity or unit price of item",
+      );
+    }
+    sum += item.qty.value * item.unitPrice.value;
+  }
+  sum += invoice.gst.value;
+  if (Math.abs(invoice.total.value - sum) > ROUNDING_TOLERANCE) {
+    return reject(
+      rule,
+      "DOES_NOT_ADD_UP",
+      `Items and GST add up to ${formatPaise(sum)}, but the invoice says ${formatPaise(invoice.total.value)}`,
+    );
+  }
+  return pass(
+    rule,
+    `Items and GST add up to ${formatPaise(sum)}, invoice total ${formatPaise(invoice.total.value)}`,
+  );
+}
+
 // To add a rule, add one line here.
 export const RULES: Rule[] = [
   isUnderApprovalCap,
   isCurrencyInr,
   isVendorAllowed,
   bankMatchesVendor,
+  addsUpToTotal,
 ];
