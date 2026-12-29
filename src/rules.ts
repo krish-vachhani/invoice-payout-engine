@@ -1,6 +1,13 @@
-import type { InvoiceRead } from "./invoice.ts";
+import type { Field, InvoiceItem, InvoiceRead } from "./invoice.ts";
 import { formatPaise } from "./money.ts";
-import { findVendor, type Erp } from "./erp.ts";
+import {
+  findPurchaseOrder,
+  findVendor,
+  simplifyName,
+  type Erp,
+  type PurchaseOrder,
+} from "./erp.ts";
+
 export type RuleInput = { invoice: InvoiceRead; erp: Erp };
 
 export type RuleResult = {
@@ -13,6 +20,7 @@ export type RuleResult = {
 export type Rule = (input: RuleInput) => RuleResult;
 
 const APPROVAL_CAP = 50_000_00; // Rs 50,000 in paise
+const ROUNDING_TOLERANCE = 50_00; // Rs 50 in paise
 
 function pass(rule: string, explanation: string): RuleResult {
   return { rule, result: "pass", reasonCode: null, explanation };
@@ -30,6 +38,16 @@ function reject(
   explanation: string,
 ): RuleResult {
   return { rule, result: "reject", reasonCode, explanation };
+}
+
+function moneyOrMissing(field: Field<number>): string {
+  return field ? formatPaise(field.value) : "missing";
+}
+function itemName(item: InvoiceItem): string {
+  return item.sku?.value ?? item.description?.value ?? "without a name";
+}
+function quantityAndPrice(item: InvoiceItem): string {
+  return `Item ${itemName(item)}: quantity is ${item.qty?.value ?? "missing"}, unit price is ${moneyOrMissing(item.unitPrice)}`;
 }
 
 export function isUnderApprovalCap({ invoice }: RuleInput): RuleResult {
@@ -57,7 +75,11 @@ export function isCurrencyInr({ invoice }: RuleInput): RuleResult {
     return human(rule, "CURRENCY_MISSING", "Currency is missing");
   }
   if (invoice.currency.value !== "INR") {
-    return human(rule, "NOT_INR", "Currency is not INR");
+    return human(
+      rule,
+      "NOT_INR",
+      `Currency is ${invoice.currency.value}, not INR`,
+    );
   }
   return pass(rule, "Currency is INR");
 }
@@ -83,7 +105,11 @@ export function isVendorAllowed({ invoice, erp }: RuleInput): RuleResult {
     );
   }
   if (match.foundBy === "email") {
-    return human(rule, "VENDOR_FROM_EMAIL_ONLY", "Vendor found from email");
+    return human(
+      rule,
+      "VENDOR_FROM_EMAIL_ONLY",
+      `No vendor name on the invoice, ${match.vendor.name} was found from the sender's email ${invoice.senderEmail?.value}`,
+    );
   }
   return pass(
     rule,
@@ -102,7 +128,11 @@ export function bankMatchesVendor({ invoice, erp }: RuleInput): RuleResult {
     );
 
   if (!invoice.bankAccount || !invoice.ifsc) {
-    return human(rule, "BANK_DETAILS_MISSING", "Bank details missing");
+    return human(
+      rule,
+      "BANK_DETAILS_MISSING",
+      `Bank account is ${invoice.bankAccount?.value ?? "missing"}, IFSC is ${invoice.ifsc?.value ?? "missing"}`,
+    );
   }
   if (
     invoice.bankAccount.value !== match.vendor.bank_account ||
@@ -114,10 +144,8 @@ export function bankMatchesVendor({ invoice, erp }: RuleInput): RuleResult {
       `Invoice says ${invoice.bankAccount.value} / ${invoice.ifsc.value}, our record is ${match.vendor.bank_account} / ${match.vendor.ifsc}`,
     );
   }
-  return pass(rule, "Bank details matches vendor details");
+  return pass(rule, "Bank details match vendor details");
 }
-
-const ROUNDING_TOLERANCE = 50_00; // Rs 50 in paise, next to APPROVAL_CAP
 
 export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
   const rule = "addsUpToTotal";
@@ -126,7 +154,7 @@ export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
     return human(
       rule,
       "ARITHMETIC_NOT_CHECKED",
-      "There is an issue with items or GST or Total",
+      `Items read: ${invoice.items.length}, GST is ${moneyOrMissing(invoice.gst)}, total is ${moneyOrMissing(invoice.total)}`,
     );
   }
   let sum = 0;
@@ -135,7 +163,7 @@ export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
       return human(
         rule,
         "ARITHMETIC_NOT_CHECKED",
-        "There is an issue with quantity or unit price of item",
+        quantityAndPrice(item),
       );
     }
     sum += item.qty.value * item.unitPrice.value;
@@ -154,6 +182,153 @@ export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
   );
 }
 
+export function isPurchaseOrderUsable({ invoice, erp }: RuleInput): RuleResult {
+  const rule = "isPurchaseOrderUsable";
+  if (!invoice.poNumber) {
+    return human(rule, "PO_MISSING", "PO number is missing");
+  }
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  if (po === null) {
+    return reject(
+      rule,
+      "PO_NOT_FOUND",
+      `${invoice.poNumber.value} is not in our records`,
+    );
+  }
+  const match = findVendor(invoice, erp.vendors);
+  if (match === null) {
+    return human(
+      rule,
+      "PO_VENDOR_NOT_CHECKED",
+      `Vendor not found, so we can't check that ${po.po_number} belongs to them`,
+    );
+  }
+  if (po.vendor_id !== match.vendor.vendor_id) {
+    return reject(
+      rule,
+      "PO_OF_ANOTHER_VENDOR",
+      `${po.po_number} belongs to ${po.vendor_id}, but the invoice is from ${match.vendor.vendor_id}`,
+    );
+  }
+  if (po.status !== "open" && po.status !== "partially_billed") {
+    return reject(
+      rule,
+      "PO_NOT_OPEN",
+      `${po.po_number} is ${po.status}`,
+    );
+  }
+  return pass(
+    rule,
+    `${po.po_number} belongs to ${match.vendor.vendor_id} and is ${po.status}`,
+  );
+}
+
+export function itemsAreWithinPurchaseOrder({
+  invoice,
+  erp,
+}: RuleInput): RuleResult {
+  const rule = "itemsAreWithinPurchaseOrder";
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  if (po === null) {
+    return human(
+      rule,
+      "ITEMS_NOT_CHECKED",
+      `${invoice.poNumber?.value ?? "PO"} not found, so the items can't be compared`,
+    );
+  }
+  if (invoice.items.length === 0) {
+    return human(
+      rule,
+      "ITEMS_MISSING",
+      `Items read: 0, ${po.po_number} has ${po.items.length}`,
+    );
+  }
+
+  const billed = new Map<PurchaseOrderItem, number>(); // PO item -> quantity on this invoice
+  for (const item of invoice.items) {
+    if (!item.qty || !item.unitPrice) {
+      return human(rule, "ITEM_INCOMPLETE", quantityAndPrice(item));
+    }
+    const poItem = findPurchaseOrderItem(item, po);
+    if (!poItem) {
+      return human(
+        rule,
+        "ITEM_NOT_ON_PO",
+        `${quantityAndPrice(item)}, but it is not on ${po.po_number}`,
+      );
+    }
+    if (item.unitPrice.value > poItem.unit_price) {
+      return human(
+        rule,
+        "PRICE_OVER_PO",
+        `Item ${poItem.sku}: unit price ${formatPaise(item.unitPrice.value)} is over the PO price of ${formatPaise(poItem.unit_price)}`,
+      );
+    }
+    billed.set(poItem, (billed.get(poItem) ?? 0) + item.qty.value);
+  }
+
+  for (const [poItem, quantity] of billed) {
+    if (quantity > poItem.qty) {
+      return human(
+        rule,
+        "QUANTITY_OVER_PO",
+        `Item ${poItem.sku}: ${quantity} billed, ${poItem.qty} ordered on ${po.po_number}`,
+      );
+    }
+  }
+  const quantities = [...billed].map(
+    ([poItem, quantity]) => `${poItem.sku} ${quantity} of ${poItem.qty}`,
+  );
+  return pass(
+    rule,
+    `Quantities and prices are within ${po.po_number}: ${quantities.join(", ")}`,
+  );
+}
+
+type PurchaseOrderItem = PurchaseOrder["items"][number];
+
+function findPurchaseOrderItem(
+  item: InvoiceItem,
+  po: PurchaseOrder,
+): PurchaseOrderItem | undefined {
+  const { sku, description } = item;
+  if (sku) return po.items.find((poItem) => poItem.sku === sku.value);
+  if (!description) return undefined;
+  return po.items.find(
+    (poItem) =>
+      simplifyName(poItem.description) === simplifyName(description.value),
+  );
+}
+
+export function totalIsWithinPurchaseOrder({
+  invoice,
+  erp,
+}: RuleInput): RuleResult {
+  const rule = "totalIsWithinPurchaseOrder";
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  if (po === null || !invoice.total) {
+    return human(
+      rule,
+      "PO_TOTAL_NOT_CHECKED",
+      `Invoice total is ${moneyOrMissing(invoice.total)}, PO total is ${po ? formatPaise(po.total) : "missing"}`,
+    );
+  }
+  const total = formatPaise(invoice.total.value);
+  const poTotal = formatPaise(po.total);
+  const tolerance = formatPaise(ROUNDING_TOLERANCE);
+  if (invoice.total.value - po.total > ROUNDING_TOLERANCE) {
+    return human(
+      rule,
+      "TOTAL_OVER_PO",
+      `Total ${total} is over the PO total of ${poTotal} by more than ${tolerance}`,
+    );
+  }
+  return pass(
+    rule,
+    `Total ${total} is within the PO total of ${poTotal} (${tolerance} tolerance)`,
+  );
+}
+
 // To add a rule, add one line here.
 export const RULES: Rule[] = [
   isUnderApprovalCap,
@@ -161,4 +336,7 @@ export const RULES: Rule[] = [
   isVendorAllowed,
   bankMatchesVendor,
   addsUpToTotal,
+  isPurchaseOrderUsable,
+  itemsAreWithinPurchaseOrder,
+  totalIsWithinPurchaseOrder,
 ];

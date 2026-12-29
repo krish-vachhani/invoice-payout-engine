@@ -70,6 +70,6 @@ export function findPurchaseOrder(invoice: InvoiceRead, purchaseOrders: Purchase
   return purchaseOrders.find((po) => po.po_number === invoice.poNumber?.value) ?? null;
 }
 
-function simplifyName(name: string): string {
+export function simplifyName(name: string): string {
   return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
