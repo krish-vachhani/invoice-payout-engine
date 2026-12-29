@@ -5,7 +5,7 @@ I (Krish) must explain and extend every line live. Prefer simple, short, readabl
 
 ## How to work with me
 - One small step at a time. Say the plan in 3-5 lines, wait for my OK, then write.
-- I write `src/rules.ts` and the ledger insert myself. There, give me hints and review my code. Write them only if I ask.
+- I write the first rules, the first version of `src/decide.ts` and the ledger insert myself. There, give me hints and review my code. Write them only if I ask.
 - After each step: run the tests, show the result, suggest a commit message. I commit.
 - If a rule is unclear, ask me. Do not choose a policy silently.
 - Never change `data/` or `cases.md` to make a test pass.
@@ -15,6 +15,7 @@ I (Krish) must explain and extend every line live. Prefer simple, short, readabl
 - A comment only when it explains why, not what.
 - No code for things we don't need yet.
 - If I can't explain a line in one sentence, it's too clever. Rewrite it.
+
 ## Stack
 TypeScript (strict), Node, Vitest, Zod, SQLite. Few dependencies. Check my Node version before choosing the SQLite package.
 - `npm start` = run the batch · `npm start -- --offline` = no API key needed · `npm test` = all tests, offline, no network.
