@@ -66,9 +66,13 @@ export function findVendor(invoice: InvoiceRead, vendors: Vendor[]): VendorMatch
     const vendor = vendors.find((v) => simplifyName(v.name) === name);
     return vendor ? { vendor, foundBy: "name" } : null;
   }
-  const domain = invoice.senderEmail?.value.split("@").at(-1)?.toLowerCase();
-  const vendor = vendors.find((v) => v.email_domain.toLowerCase() === domain);
+  const vendor = findVendorByEmail(invoice, vendors);
   return vendor ? { vendor, foundBy: "email" } : null;
+}
+
+export function findVendorByEmail(invoice: InvoiceRead, vendors: Vendor[]): Vendor | undefined {
+  const domain = invoice.senderEmail?.value.split("@").at(-1)?.toLowerCase();
+  return vendors.find((v) => v.email_domain.toLowerCase() === domain);
 }
 
 export function findPurchaseOrder(invoice: InvoiceRead, purchaseOrders: PurchaseOrder[]): PurchaseOrder | null {

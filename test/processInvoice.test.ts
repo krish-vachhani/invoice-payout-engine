@@ -84,6 +84,36 @@ test("the same name with a different total goes to a human", async () => {
   expect(reasonCodes(record)).toContain("SAME_NUMBER_DIFFERENT_TOTAL");
 });
 
+async function processText(text: string) {
+  const path = join(folder, "changed.txt");
+  writeFileSync(path, text);
+  return processFile(db, erp, path, offline);
+}
+
+test("quantity 0 and total 0: a human, and no payout of 0", async () => {
+  const text = readFileSync(BOLTS, "utf8")
+    .replace("Qty: 20", "Qty: 0").replace("Qty: 10", "Qty: 0")
+    .replace("GST (18%): Rs 3,600", "GST (18%): Rs 0").replace("Grand Total: Rs 23,600", "Grand Total: Rs 0");
+  const record = await processText(text);
+  expect([record.decision, record.reasonCodes]).toEqual(["ESCALATE_TO_HUMAN", ["ZERO_VALUE"]]);
+  expect(payouts()).toEqual([]);
+});
+
+test("a different vendor name from a known vendor's email: a human, never approved", async () => {
+  const text = readFileSync(BOLTS, "utf8").replace("Vendor: Apex Industrial Supplies Pvt Ltd", "Vendor: Apex Industrial");
+  const record = await processText(text);
+  expect(record.decision).toBe("ESCALATE_TO_HUMAN");
+  expect(record.reasonCodes).toContain("VENDOR_NAME_DIFFERENT");
+  expect(payouts()).toEqual([]);
+});
+
+test("the same different name from an unknown email is rejected", async () => {
+  const text = readFileSync(BOLTS, "utf8")
+    .replace("Vendor: Apex Industrial Supplies Pvt Ltd", "Vendor: Apex Industrial").replace("From: billing@apexindustrial.in", "From: billing@apex.xyz");
+  const record = await processText(text);
+  expect([record.decision, record.reasonCodes]).toEqual(["REJECT", ["UNKNOWN_VENDOR"]]);
+});
+
 test("a value that is not in the file goes to a human", async () => {
   const wrongReader: Reader = {
     name: "wrong",

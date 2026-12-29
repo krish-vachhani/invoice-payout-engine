@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node src/main.ts",
     "typecheck": "tsc",
-    "test": "npm run typecheck && vitest run"
+    "test": "npm run typecheck && vitest run",
+    "eval": "node src/eval.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

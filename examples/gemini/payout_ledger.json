@@ -1,0 +1,38 @@
+{
+  "total": "87,920.00",
+  "payouts": [
+    {
+      "fileName": "01_apex_bolts_email.txt",
+      "invoiceId": 1,
+      "invoiceKey": "VND-101:APX2026901",
+      "vendorId": "VND-101",
+      "invoiceNumber": "APX-2026-901",
+      "poNumber": "PO-2026-001",
+      "amount": "23,600.00",
+      "bankAccount": "004501029384",
+      "ifsc": "HDFC0000123"
+    },
+    {
+      "fileName": "03_bharat_cartons.csv",
+      "invoiceId": 3,
+      "invoiceKey": "VND-103:BP20260519",
+      "vendorId": "VND-103",
+      "invoiceNumber": "BP-2026-0519",
+      "poNumber": "PO-2026-003",
+      "amount": "26,560.00",
+      "bankAccount": "550011223344",
+      "ifsc": "SBIN0004321"
+    },
+    {
+      "fileName": "14_swiftfreight_valid_air_cargo.json",
+      "invoiceId": 14,
+      "invoiceKey": "VND-104:SF2026801",
+      "vendorId": "VND-104",
+      "invoiceNumber": "SF-2026-801",
+      "poNumber": "PO-2026-010",
+      "amount": "37,760.00",
+      "bankAccount": "778899001122",
+      "ifsc": "UTIB0000789"
+    }
+  ]
+}

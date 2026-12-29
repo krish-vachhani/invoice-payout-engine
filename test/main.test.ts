@@ -13,8 +13,9 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(folder, { recursive: true }));
 
+// Without a key, so a test can never reach the real Gemini.
 const start = (...args: string[]) =>
-  spawnSync(process.execPath, [resolve("src/main.ts"), ...args], { cwd: folder, encoding: "utf8" });
+  spawnSync(process.execPath, [resolve("src/main.ts"), ...args], { cwd: folder, encoding: "utf8", env: { ...process.env, GEMINI_API_KEY: "" } });
 const output = (name: string) => readFileSync(join(folder, name), "utf8");
 
 test("running twice writes two identical output files", () => {
@@ -63,10 +64,10 @@ test("a broken file goes to a human, is not saved, and does not stop the batch",
   expect(saved).not.toContain("01_broken.json");
 });
 
-test("without --offline it says Gemini is not built yet, and writes nothing", () => {
+test("without a key it suggests --offline, and writes nothing", () => {
   const run = start();
   expect(run.status).toBe(1);
-  expect(run.stderr).toContain("not built yet");
+  expect(run.stderr).toContain("npm start -- --offline");
   for (const name of ["invoices.db", "decisions.json", "payout_ledger.json"]) {
     expect(existsSync(join(folder, name))).toBe(false);
   }

@@ -5,6 +5,7 @@ import {
   findPurchaseOrder,
   findPurchaseOrderItem,
   findVendor,
+  findVendorByEmail,
   invoiceKey,
   makeKey,
   purchaseOrderQuantities,
@@ -99,6 +100,14 @@ export function isVendorAllowed({ invoice, erp }: RuleInput): RuleResult {
     if (!invoice.vendorName) {
       return human(rule, "VENDOR_MISSING", "Vendor is missing");
     }
+    const sender = findVendorByEmail(invoice, erp.vendors);
+    if (sender) {
+      return human(
+        rule,
+        "VENDOR_NAME_DIFFERENT",
+        `Vendor "${invoice.vendorName.value}" is not in our records, but the sender's email ${invoice.senderEmail?.value} belongs to ${sender.name} (${sender.status})`,
+      );
+    }
     return reject(
       rule,
       "UNKNOWN_VENDOR",
@@ -165,6 +174,10 @@ export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
       `Items read: ${invoice.items.length}, GST is ${moneyOrMissing(invoice.gst)}, total is ${moneyOrMissing(invoice.total)}`,
     );
   }
+  // 0 x 0 = 0 adds up, but nobody sends a bill for nothing: more likely a reading mistake.
+  if (invoice.total.value === 0) {
+    return human(rule, "ZERO_VALUE", "Total is 0");
+  }
   let sum = 0;
   for (const item of invoice.items) {
     if (!item.qty || !item.unitPrice) {
@@ -173,6 +186,9 @@ export function addsUpToTotal({ invoice }: RuleInput): RuleResult {
         "ARITHMETIC_NOT_CHECKED",
         quantityAndPrice(item),
       );
+    }
+    if (item.qty.value === 0 || item.unitPrice.value === 0) {
+      return human(rule, "ZERO_VALUE", quantityAndPrice(item));
     }
     sum += item.qty.value * item.unitPrice.value;
   }

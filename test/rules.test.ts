@@ -95,6 +95,17 @@ describe("isVendorAllowed", () => {
   test("unknown vendor", () => {
     expect(check(rules.isVendorAllowed, { vendorName: field("Shady Consulting") })).toEqual(["reject", "UNKNOWN_VENDOR"]);
   });
+  test("unknown name, but the sender's domain is exactly a known vendor's", () => {
+    const changes = { vendorName: field("Apex Industrial"), senderEmail: field("billing@ApexIndustrial.in") };
+    expect(check(rules.isVendorAllowed, changes)).toEqual(["human", "VENDOR_NAME_DIFFERENT"]);
+  });
+  test.each(["a@shadyconsulting.xyz", "a@notapexindustrial.in", "a@apexindustrial.in.evil.com", "a@mail.apexindustrial.in"])(
+    "unknown name and a domain that is not exactly a vendor's: %s",
+    (email) => {
+      const changes = { vendorName: field("Apex Industrial"), senderEmail: field(email) };
+      expect(check(rules.isVendorAllowed, changes)).toEqual(["reject", "UNKNOWN_VENDOR"]);
+    },
+  );
   test("suspended vendor", () => {
     expect(check(rules.isVendorAllowed, { vendorName: field("NexGen Office Interiors") })).toEqual(["reject", "VENDOR_NOT_ACTIVE"]);
   });
@@ -142,6 +153,21 @@ describe("addsUpToTotal", () => {
     { items: [{ ...bolts, unitPrice: null }] },
   ])("missing value %#", (changes) => {
     expect(check(rules.addsUpToTotal, changes)).toEqual(["human", "ARITHMETIC_NOT_CHECKED"]);
+  });
+});
+
+describe("addsUpToTotal: a zero goes to a human", () => {
+  test.each([
+    ["everything is 0", { items: [item("BOLT-M8", 0, 800_00)], gst: field(0), total: field(0) }],
+    ["quantity, with a real total", { items: [item("BOLT-M8", 0, 800_00), washers] }],
+    ["quantity, and the rest adds up", { items: [item("BOLT-M8", 0, 800_00), washers], gst: field(720_00), total: field(4_720_00) }],
+    ["unit price", { items: [item("BOLT-M8", 20, 0), washers], gst: field(720_00), total: field(4_720_00) }],
+    ["total", { total: field(0) }],
+  ])("%s", (_name, changes) => {
+    expect(check(rules.addsUpToTotal, changes)).toEqual(["human", "ZERO_VALUE"]);
+  });
+  test("a GST of 0 is allowed", () => {
+    expect(check(rules.addsUpToTotal, { gst: field(0), total: field(20_000_00) })).toEqual(PASS);
   });
 });
 

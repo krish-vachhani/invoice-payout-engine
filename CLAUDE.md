@@ -46,6 +46,8 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 - GST differs from items total × the PO's GST rate by more than 50, or can't be calculated → HUMAN.
 - No detector for "approve me" text (file 12). It is data, and the normal rules stop it.
 - No vendor name on the invoice (file 05) → find the vendor by the sender's email. The domain must equal `email_domain` exactly, not just contain it. This is always a human reason: reject reasons still win, but it is never auto-approved. The evidence records that the vendor came from the sender's email.
+- Vendor name not in our records, but the sender's domain equals a vendor's `email_domain` exactly → HUMAN with `VENDOR_NAME_DIFFERENT`, never approved. No sender or an unknown domain → still REJECT (file 13). The vendor counts as not found, so the bank and duplicate checks say "not checked".
+- Quantity, unit price or total of 0 → HUMAN with `ZERO_VALUE`, checked in `addsUpToTotal`. A GST of 0 is fine.
 - Pay only to the account in `vendors.json`, never the one on the invoice.
 
 ## Never pay twice
