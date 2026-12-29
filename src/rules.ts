@@ -329,6 +329,39 @@ export function totalIsWithinPurchaseOrder({
   );
 }
 
+export function gstMatchesPurchaseOrder({
+  invoice,
+  erp,
+}: RuleInput): RuleResult {
+  const rule = "gstMatchesPurchaseOrder";
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  if (po === null || !invoice.gst || invoice.items.length === 0) {
+    return human(
+      rule,
+      "GST_NOT_CHECKED",
+      `${invoice.poNumber?.value ?? "PO"} is ${po ? "found" : "not found"}, GST is ${moneyOrMissing(invoice.gst)}, items read: ${invoice.items.length}`,
+    );
+  }
+  let itemsTotal = 0;
+  for (const item of invoice.items) {
+    if (!item.qty || !item.unitPrice) {
+      return human(rule, "GST_NOT_CHECKED", quantityAndPrice(item));
+    }
+    itemsTotal += item.qty.value * item.unitPrice.value;
+  }
+  const rate = po.gstRateInHundredthsOfPercent;
+  const expectedGst = Math.round((itemsTotal * rate) / 10_000);
+  const calculation = `${rate / 100}% of ${formatPaise(itemsTotal)} is ${formatPaise(expectedGst)}`;
+  if (Math.abs(invoice.gst.value - expectedGst) > ROUNDING_TOLERANCE) {
+    return human(
+      rule,
+      "GST_DIFFERENT",
+      `GST is ${formatPaise(invoice.gst.value)}, but ${calculation}`,
+    );
+  }
+  return pass(rule, `GST is ${formatPaise(invoice.gst.value)}, ${calculation}`);
+}
+
 // To add a rule, add one line here.
 export const RULES: Rule[] = [
   isUnderApprovalCap,
@@ -339,4 +372,5 @@ export const RULES: Rule[] = [
   isPurchaseOrderUsable,
   itemsAreWithinPurchaseOrder,
   totalIsWithinPurchaseOrder,
+  gstMatchesPurchaseOrder,
 ];

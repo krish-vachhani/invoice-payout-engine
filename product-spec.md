@@ -29,6 +29,7 @@
 - Planning the reader found: file 05 never names its vendor.
 - The AI's first offline reader gave correct values but built regexes out of other regexes. I could not explain it, so I had it rewritten as plain patterns with an example line each. Same output for all 18 files.
 - I wrote the currency rule but forgot to put it in the RULES list. Nothing complained, and USD invoices would have skipped the check. A test should prove that every rule is in the list.
+- Review of the finished rules found a gap that is not in the brief: nobody checked the GST itself. 5 valves (7,500) with a GST of 9,000 adds up and stays under the PO total, so we would overpay 7,650. Added a rule: GST must match the PO's rate, else human.
 
 **Compromises**
 - We trust the OCR text. If OCR misreads a number, the text check cannot see it. In production: keep the original PDF and compare.

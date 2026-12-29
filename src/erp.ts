@@ -24,11 +24,15 @@ const PurchaseOrder = z.object({
   po_number: z.string(),
   vendor_id: z.string(),
   status: z.string(),
+  gst_rate: z.number().min(0).max(1),
   items: z.array(
     z.object({ sku: z.string(), description: z.string(), qty: z.int().positive(), unit_price: Money }),
   ),
   total: Money,
-});
+}).transform(({ gst_rate, ...po }) => ({
+  ...po,
+  gstRateInHundredthsOfPercent: Math.round(gst_rate * 10_000), // 18% is 0.18 in the file, 1800 here
+}));
 
 const PastPayout = z.object({
   vendor_id: z.string(),

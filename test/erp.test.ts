@@ -31,6 +31,16 @@ describe("loadErp", () => {
     expect(pastPayouts[0]?.amount).toBe(21_240_00);
   });
 
+  test("loads the GST rate in hundredths of a percent", () => {
+    expect(purchaseOrders[0]?.gstRateInHundredthsOfPercent).toBe(1800);
+    expect(purchaseOrders[7]?.gstRateInHundredthsOfPercent).toBe(0);
+  });
+
+  test.each(['"gst_typo": 0.18', '"gst_rate": -0.18', '"gst_rate": 18'])("stops on a bad GST rate: %s", (bad) => {
+    replaceIn("purchase_orders.json", '"gst_rate": 0.18', bad);
+    expect(() => loadErp(folder)).toThrow("gst_rate");
+  });
+
   test("stops on a missing field", () => {
     replaceIn("vendors.json", '"ifsc"', '"ifsc_typo"');
     expect(() => loadErp(folder)).toThrow("ifsc");

@@ -43,6 +43,7 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 - Clearly not an invoice → REJECT with `NOT_AN_INVOICE`. Not sure → HUMAN.
 - Bank account and IFSC must both be present and both match `vendors.json`. Missing or different → HUMAN.
 - Not INR, over 50,000 → HUMAN.
+- GST differs from items total × the PO's GST rate by more than 50, or can't be calculated → HUMAN.
 - No detector for "approve me" text (file 12). It is data, and the normal rules stop it.
 - No vendor name on the invoice (file 05) → find the vendor by the sender's email. The domain must equal `email_domain` exactly, not just contain it. This is always a human reason: reject reasons still win, but it is never auto-approved. The evidence records that the vendor came from the sender's email.
 - Pay only to the account in `vendors.json`, never the one on the invoice.

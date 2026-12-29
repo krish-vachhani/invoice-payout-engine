@@ -223,3 +223,45 @@ describe("totalIsWithinPurchaseOrder", () => {
     expect(check(rules.totalIsWithinPurchaseOrder, { poNumber: null })).toEqual(["human", "PO_TOTAL_NOT_CHECKED"]);
   });
 });
+
+describe("gstMatchesPurchaseOrder", () => {
+  test("5 valves with GST 9,000: only this rule stops it", () => {
+    const invoice: InvoiceRead = {
+      ...goodInvoice,
+      poNumber: field("PO-2026-005"),
+      items: [item("VALVE-2IN", 5, 1_500_00)],
+      gst: field(9_000_00),
+      total: field(16_500_00),
+    };
+    const notPassed = rules.RULES.map((rule) => rule({ invoice, erp })).filter((r) => r.result !== "pass");
+    expect(notPassed).toEqual([
+      {
+        rule: "gstMatchesPurchaseOrder",
+        result: "human",
+        reasonCode: "GST_DIFFERENT",
+        explanation: "GST is 9,000.00, but 18% of 7,500.00 is 1,350.00",
+      },
+    ]);
+  });
+  test.each([3_600_00, 3_650_00, 3_550_00])("up to 50 off passes: %i", (gst) => {
+    expect(check(rules.gstMatchesPurchaseOrder, { gst: field(gst) })).toEqual(PASS);
+  });
+  test.each([3_650_01, 3_549_99])("more than 50 off: %i", (gst) => {
+    expect(check(rules.gstMatchesPurchaseOrder, { gst: field(gst) })).toEqual(["human", "GST_DIFFERENT"]);
+  });
+  test("a PO with 0% GST", () => {
+    const changes = { poNumber: field("PO-2026-008"), items: [item("SAAS-PRO", 1, 450_00)] };
+    expect(check(rules.gstMatchesPurchaseOrder, { ...changes, gst: field(0) })).toEqual(PASS);
+    expect(check(rules.gstMatchesPurchaseOrder, { ...changes, gst: field(81_00) })).toEqual(["human", "GST_DIFFERENT"]);
+  });
+  test.each([
+    { poNumber: null },
+    { poNumber: field("PO-2026-999") },
+    { gst: null },
+    { items: [] },
+    { items: [{ ...bolts, qty: null }] },
+    { items: [{ ...bolts, unitPrice: null }] },
+  ])("can't be calculated %#", (changes) => {
+    expect(check(rules.gstMatchesPurchaseOrder, changes)).toEqual(["human", "GST_NOT_CHECKED"]);
+  });
+});
