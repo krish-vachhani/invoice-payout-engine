@@ -5,3 +5,8 @@ export function toPaise(amount: string): number | null {
   const [, rupees = "", paise = ""] = parts;
   return Number(rupees) * 100 + Number(paise.padEnd(2, "0"));
 }
+
+// For people to read only, never for comparing: 2360000 -> "23,600.00"
+export function formatPaise(paise: number): string {
+  return (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 });
+}
