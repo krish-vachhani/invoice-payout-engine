@@ -69,19 +69,17 @@ export function isVendorAllowed({ invoice, erp }: RuleInput): RuleResult {
     if (!invoice.vendorName) {
       return human(rule, "VENDOR_MISSING", "Vendor is missing");
     }
-    if (invoice.vendorName) {
-      return reject(
-        rule,
-        "UNKNOWN_VENDOR",
-        `Vendor "${invoice.vendorName.value}" is not in our records`,
-      );
-    }
+    return reject(
+      rule,
+      "UNKNOWN_VENDOR",
+      `Vendor "${invoice.vendorName.value}" is not in our records`,
+    );
   }
   if (match.vendor.status !== "active") {
     return reject(
       rule,
       "VENDOR_NOT_ACTIVE",
-      `Vendor ${match!.vendor.name} is ${match!.vendor.status}`,
+      `Vendor ${match.vendor.name} is ${match.vendor.status}`,
     );
   }
   if (match.foundBy === "email") {
@@ -92,9 +90,37 @@ export function isVendorAllowed({ invoice, erp }: RuleInput): RuleResult {
     `Vendor ${match.vendor.name} is ${match.vendor.status} and allowed`,
   );
 }
+
+export function bankMatchesVendor({ invoice, erp }: RuleInput): RuleResult {
+  const rule = "bankMatchesVendor";
+  const match = findVendor(invoice, erp.vendors);
+  if (match === null)
+    return human(
+      rule,
+      "BANK_NOT_CHECKED",
+      "Vendor not found, so the bank details can't be compared",
+    );
+
+  if (!invoice.bankAccount || !invoice.ifsc) {
+    return human(rule, "BANK_DETAILS_MISSING", "Bank details missing");
+  }
+  if (
+    invoice.bankAccount.value !== match.vendor.bank_account ||
+    invoice.ifsc.value !== match.vendor.ifsc
+  ) {
+    return human(
+      rule,
+      "BANK_DETAILS_DIFFERENT",
+      `Invoice says ${invoice.bankAccount.value} / ${invoice.ifsc.value}, our record is ${match.vendor.bank_account} / ${match.vendor.ifsc}`,
+    );
+  }
+  return pass(rule, "Bank details matches vendor details");
+}
+
 // To add a rule, add one line here.
 export const RULES: Rule[] = [
   isUnderApprovalCap,
   isCurrencyInr,
   isVendorAllowed,
+  bankMatchesVendor,
 ];
