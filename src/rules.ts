@@ -1,14 +1,22 @@
 import type { Field, InvoiceItem, InvoiceRead } from "./invoice.ts";
 import { formatPaise } from "./money.ts";
+import type { EarlierInvoice } from "./database.ts";
 import {
   findPurchaseOrder,
+  findPurchaseOrderItem,
   findVendor,
-  simplifyName,
+  invoiceKey,
+  makeKey,
+  purchaseOrderQuantities,
   type Erp,
-  type PurchaseOrder,
+  type PurchaseOrderItem,
 } from "./erp.ts";
 
-export type RuleInput = { invoice: InvoiceRead; erp: Erp };
+export type RuleInput = {
+  invoice: InvoiceRead;
+  erp: Erp;
+  earlierInvoices: EarlierInvoice[]; // recorded before this one, oldest first
+};
 
 export type RuleResult = {
   rule: string;
@@ -285,21 +293,6 @@ export function itemsAreWithinPurchaseOrder({
   );
 }
 
-type PurchaseOrderItem = PurchaseOrder["items"][number];
-
-function findPurchaseOrderItem(
-  item: InvoiceItem,
-  po: PurchaseOrder,
-): PurchaseOrderItem | undefined {
-  const { sku, description } = item;
-  if (sku) return po.items.find((poItem) => poItem.sku === sku.value);
-  if (!description) return undefined;
-  return po.items.find(
-    (poItem) =>
-      simplifyName(poItem.description) === simplifyName(description.value),
-  );
-}
-
 export function totalIsWithinPurchaseOrder({
   invoice,
   erp,
@@ -362,6 +355,159 @@ export function gstMatchesPurchaseOrder({
   return pass(rule, `GST is ${formatPaise(invoice.gst.value)}, ${calculation}`);
 }
 
+export function isNotDuplicate({
+  invoice,
+  erp,
+  earlierInvoices,
+}: RuleInput): RuleResult {
+  const rule = "isNotDuplicate";
+  const key = invoiceKey(invoice, erp.vendors);
+  if (!key || !invoice.total) {
+    return human(
+      rule,
+      "DUPLICATE_NOT_CHECKED",
+      `Vendor and invoice number: ${key ?? "not known"}, total is ${moneyOrMissing(invoice.total)}`,
+    );
+  }
+  const seenBefore: { place: string; total: number | null }[] = [];
+  for (const past of erp.pastPayouts) {
+    if (makeKey(past.vendor_id, past.invoice_number) === key)
+      seenBefore.push({ place: "past_payouts.json", total: past.amount });
+  }
+  for (const earlier of earlierInvoices) {
+    if (earlier.invoiceKey === key)
+      seenBefore.push({ place: earlier.fileName, total: earlier.total });
+  }
+
+  const total = invoice.total.value;
+  const sameTotal = seenBefore.find((seen) => seen.total === total);
+  if (sameTotal) {
+    return reject(
+      rule,
+      "DUPLICATE_INVOICE",
+      `${key} with total ${formatPaise(total)} is already in ${sameTotal.place}`,
+    );
+  }
+  const differentTotal = seenBefore[0];
+  if (differentTotal) {
+    const seenTotal = differentTotal.total;
+    return human(
+      rule,
+      "SAME_NUMBER_DIFFERENT_TOTAL",
+      `${key} is already in ${differentTotal.place} with total ${seenTotal === null ? "missing" : formatPaise(seenTotal)}, this one says ${formatPaise(total)}`,
+    );
+  }
+  return pass(rule, `${key} has not been seen before`);
+}
+
+function notRejectedOnPurchaseOrder(
+  earlierInvoices: EarlierInvoice[],
+  poNumber: string,
+): EarlierInvoice[] {
+  return earlierInvoices.filter(
+    (earlier) =>
+      earlier.poNumber === poNumber && earlier.decision !== "REJECT",
+  );
+}
+
+export function purchaseOrderHasQuantityLeft({
+  invoice,
+  erp,
+  earlierInvoices,
+}: RuleInput): RuleResult {
+  const rule = "purchaseOrderHasQuantityLeft";
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  const quantities = po && purchaseOrderQuantities(invoice, po);
+  if (!po || !quantities) {
+    return human(
+      rule,
+      "PO_QUANTITY_NOT_CHECKED",
+      `${invoice.poNumber?.value ?? "PO"} is ${po ? "found, but not every item could be matched to it" : "not found"}`,
+    );
+  }
+  const earlierOnPo = notRejectedOnPurchaseOrder(earlierInvoices, po.po_number);
+  const unknown = earlierOnPo.find((earlier) => earlier.poQuantities === null);
+  if (unknown) {
+    return human(
+      rule,
+      "EARLIER_QUANTITY_UNKNOWN",
+      `${unknown.fileName} is also on ${po.po_number}, but its quantities are not known`,
+    );
+  }
+
+  for (const poItem of po.items) {
+    const billedNow = quantities[poItem.sku] ?? 0;
+    if (billedNow === 0) continue;
+    let billedEarlier = 0;
+    const files: string[] = [];
+    for (const earlier of earlierOnPo) {
+      const quantity = earlier.poQuantities?.[poItem.sku] ?? 0;
+      if (quantity === 0) continue;
+      billedEarlier += quantity;
+      files.push(earlier.fileName);
+    }
+    if (billedNow + billedEarlier > poItem.qty) {
+      return human(
+        rule,
+        "PO_QUANTITY_USED_UP",
+        `Item ${poItem.sku}: ${billedNow} on this invoice + ${billedEarlier} on earlier invoices (${files.join(", ") || "none"}), ${poItem.qty} ordered on ${po.po_number}`,
+      );
+    }
+  }
+  return pass(
+    rule,
+    `${po.po_number} has enough quantity left, earlier invoices on it: ${earlierOnPo.length}`,
+  );
+}
+
+export function purchaseOrderHasMoneyLeft({
+  invoice,
+  erp,
+  earlierInvoices,
+}: RuleInput): RuleResult {
+  const rule = "purchaseOrderHasMoneyLeft";
+  const po = findPurchaseOrder(invoice, erp.purchaseOrders);
+  if (!po || !invoice.total) {
+    return human(
+      rule,
+      "PO_MONEY_NOT_CHECKED",
+      `Invoice total is ${moneyOrMissing(invoice.total)}, PO total is ${po ? formatPaise(po.total) : "missing"}`,
+    );
+  }
+
+  // One amount per invoice key, so an invoice in both places counts once. If the amounts differ, the larger counts.
+  const billed = new Map<string, number>();
+  const addBill = (key: string, amount: number) =>
+    billed.set(key, Math.max(billed.get(key) ?? 0, amount));
+
+  for (const past of erp.pastPayouts) {
+    if (past.po_number !== po.po_number) continue;
+    const key = makeKey(past.vendor_id, past.invoice_number);
+    addBill(key ?? past.invoice_number, past.amount);
+  }
+  for (const earlier of notRejectedOnPurchaseOrder(
+    earlierInvoices,
+    po.po_number,
+  )) {
+    if (earlier.total === null) {
+      return human(
+        rule,
+        "EARLIER_TOTAL_UNKNOWN",
+        `${earlier.fileName} is also on ${po.po_number}, but its total is not known`,
+      );
+    }
+    addBill(earlier.invoiceKey ?? `row ${earlier.id}`, earlier.total);
+  }
+
+  let billedBefore = 0;
+  for (const amount of billed.values()) billedBefore += amount;
+  const sum = `${formatPaise(billedBefore)} billed before (${[...billed.keys()].join(", ") || "nothing"}) + ${formatPaise(invoice.total.value)} now, ${po.po_number} is worth ${formatPaise(po.total)}`;
+  if (billedBefore + invoice.total.value - po.total > ROUNDING_TOLERANCE) {
+    return human(rule, "PO_MONEY_USED_UP", sum);
+  }
+  return pass(rule, sum);
+}
+
 // To add a rule, add one line here.
 export const RULES: Rule[] = [
   isUnderApprovalCap,
@@ -373,4 +519,7 @@ export const RULES: Rule[] = [
   itemsAreWithinPurchaseOrder,
   totalIsWithinPurchaseOrder,
   gstMatchesPurchaseOrder,
+  isNotDuplicate,
+  purchaseOrderHasQuantityLeft,
+  purchaseOrderHasMoneyLeft,
 ];

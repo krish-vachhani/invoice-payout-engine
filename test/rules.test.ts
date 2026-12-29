@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { EarlierInvoice } from "../src/database.ts";
 import { loadErp } from "../src/erp.ts";
 import type { InvoiceItem, InvoiceRead } from "../src/invoice.ts";
 import { invoiceText } from "../src/invoiceText.ts";
@@ -28,8 +29,8 @@ function item(sku: string, qty: number, unitPrice: number): InvoiceItem {
   return { sku: field(sku), description: null, qty: field(qty), unitPrice: field(unitPrice) };
 }
 
-function check(rule: rules.Rule, changes: Partial<InvoiceRead> = {}, records = erp) {
-  const { result, reasonCode } = rule({ invoice: { ...goodInvoice, ...changes }, erp: records });
+function check(rule: rules.Rule, changes: Partial<InvoiceRead> = {}, records = erp, earlierInvoices: EarlierInvoice[] = []) {
+  const { result, reasonCode } = rule({ invoice: { ...goodInvoice, ...changes }, erp: records, earlierInvoices });
   return [result, reasonCode];
 }
 
@@ -43,18 +44,18 @@ describe("RULES", () => {
   });
 
   test("every rule reports its own name", () => {
-    for (const rule of rules.RULES) expect(rule({ invoice: goodInvoice, erp }).rule).toBe(rule.name);
+    for (const rule of rules.RULES) expect(rule({ invoice: goodInvoice, erp, earlierInvoices: [] }).rule).toBe(rule.name);
   });
 
   test("no rule passes when nothing could be read", () => {
-    for (const rule of rules.RULES) expect(rule({ invoice: blankInvoice, erp }).result, rule.name).toBe("human");
+    for (const rule of rules.RULES) expect(rule({ invoice: blankInvoice, erp, earlierInvoices: [] }).result, rule.name).toBe("human");
   });
 
   test.each(["01_apex_bolts_email.txt", "03_bharat_cartons.csv", "14_swiftfreight_valid_air_cargo.json"])(
     "%s passes every rule",
     (name) => {
       const invoice = readOffline(name, invoiceText(`data/incoming/${name}`));
-      const notPassed = rules.RULES.map((rule) => rule({ invoice, erp })).filter((r) => r.result !== "pass");
+      const notPassed = rules.RULES.map((rule) => rule({ invoice, erp, earlierInvoices: [] })).filter((r) => r.result !== "pass");
       expect(notPassed).toEqual([]);
     },
   );
@@ -233,7 +234,7 @@ describe("gstMatchesPurchaseOrder", () => {
       gst: field(9_000_00),
       total: field(16_500_00),
     };
-    const notPassed = rules.RULES.map((rule) => rule({ invoice, erp })).filter((r) => r.result !== "pass");
+    const notPassed = rules.RULES.map((rule) => rule({ invoice, erp, earlierInvoices: [] })).filter((r) => r.result !== "pass");
     expect(notPassed).toEqual([
       {
         rule: "gstMatchesPurchaseOrder",
@@ -263,5 +264,119 @@ describe("gstMatchesPurchaseOrder", () => {
     { items: [{ ...bolts, unitPrice: null }] },
   ])("can't be calculated %#", (changes) => {
     expect(check(rules.gstMatchesPurchaseOrder, changes)).toEqual(["human", "GST_NOT_CHECKED"]);
+  });
+});
+
+// An earlier invoice for half of PO-2026-001: 10 of 20 bolts, 5 of 10 washers.
+const earlierHalf: EarlierInvoice = {
+  id: 1,
+  fileName: "earlier.txt",
+  invoiceKey: "VND-101:APX0",
+  poNumber: "PO-2026-001",
+  poQuantities: { "BOLT-M8": 10, "WSHR-M8": 5 },
+  total: 11_800_00,
+  decision: "ESCALATE_TO_HUMAN",
+};
+const halfInvoice = { items: [item("BOLT-M8", 10, 800_00), item("WSHR-M8", 5, 400_00)], total: field(11_800_00) };
+const pastHalf = { vendor_id: "VND-101", invoice_number: "APX-OLD", po_number: "PO-2026-001", amount: 11_800_00 };
+const withPast = { ...erp, pastPayouts: [pastHalf] };
+
+describe("isNotDuplicate", () => {
+  const checkSeen = (changes: Partial<InvoiceRead>, ...earlier: EarlierInvoice[]) =>
+    check(rules.isNotDuplicate, changes, withPast, earlier);
+  const sameBill = { ...earlierHalf, invoiceKey: "VND-101:APX1", total: 23_600_00 };
+
+  test("never seen before passes", () => {
+    expect(checkSeen({}, earlierHalf)).toEqual(PASS);
+  });
+  test.each(["APX-1", "apx 1", "APX/1"])("same number and total as an earlier file: %s", (number) => {
+    expect(checkSeen({ invoiceNumber: field(number) }, sameBill)).toEqual(["reject", "DUPLICATE_INVOICE"]);
+  });
+  test("the first one was rejected: still a duplicate", () => {
+    expect(checkSeen({}, { ...sameBill, decision: "REJECT" })).toEqual(["reject", "DUPLICATE_INVOICE"]);
+  });
+  test("in past_payouts.json", () => {
+    const old = { invoiceNumber: field("APX-OLD") };
+    expect(checkSeen({ ...old, total: field(11_800_00) })).toEqual(["reject", "DUPLICATE_INVOICE"]);
+    expect(checkSeen({ ...old, total: field(11_800_01) })).toEqual(["human", "SAME_NUMBER_DIFFERENT_TOTAL"]);
+  });
+  test.each([23_600_01, null])("same number, earlier total %s", (total) => {
+    expect(checkSeen({}, { ...sameBill, total })).toEqual(["human", "SAME_NUMBER_DIFFERENT_TOTAL"]);
+  });
+  test("a same-total match wins over a different-total match", () => {
+    expect(checkSeen({}, { ...sameBill, total: 1_00 }, sameBill)).toEqual(["reject", "DUPLICATE_INVOICE"]);
+  });
+  test("same number from another vendor passes", () => {
+    expect(checkSeen({}, { ...sameBill, invoiceKey: "VND-102:APX1" })).toEqual(PASS);
+  });
+  test.each([{ invoiceNumber: null }, { invoiceNumber: field("???") }, { total: null }, { vendorName: null }])(
+    "can't be checked %#",
+    (changes) => {
+      expect(checkSeen(changes)).toEqual(["human", "DUPLICATE_NOT_CHECKED"]);
+    },
+  );
+});
+
+describe("purchaseOrderHasQuantityLeft", () => {
+  const checkHalf = (...earlier: EarlierInvoice[]) =>
+    check(rules.purchaseOrderHasQuantityLeft, halfInvoice, erp, earlier);
+
+  test("two halves pass, also when the first is still with a human", () => {
+    expect(checkHalf(earlierHalf)).toEqual(PASS);
+  });
+  test("one bolt too many, and the reason names the earlier file", () => {
+    const earlier = { ...earlierHalf, poQuantities: { "BOLT-M8": 11 } };
+    const invoice = { ...goodInvoice, ...halfInvoice };
+    expect(rules.purchaseOrderHasQuantityLeft({ invoice, erp, earlierInvoices: [earlier] })).toEqual({
+      rule: "purchaseOrderHasQuantityLeft",
+      result: "human",
+      reasonCode: "PO_QUANTITY_USED_UP",
+      explanation: "Item BOLT-M8: 10 on this invoice + 11 on earlier invoices (earlier.txt), 20 ordered on PO-2026-001",
+    });
+  });
+  test("rejected invoices and other POs don't count", () => {
+    expect(checkHalf(earlierHalf, { ...earlierHalf, decision: "REJECT" })).toEqual(PASS);
+    expect(checkHalf(earlierHalf, { ...earlierHalf, poNumber: "PO-2026-005" })).toEqual(PASS);
+  });
+  test("an earlier invoice with unknown quantities", () => {
+    expect(checkHalf({ ...earlierHalf, poQuantities: null })).toEqual(["human", "EARLIER_QUANTITY_UNKNOWN"]);
+  });
+  test.each([{ poNumber: null }, { items: [] }, { items: [{ ...bolts, qty: null }] }])("can't be checked %#", (changes) => {
+    expect(check(rules.purchaseOrderHasQuantityLeft, changes)).toEqual(["human", "PO_QUANTITY_NOT_CHECKED"]);
+  });
+});
+
+describe("purchaseOrderHasMoneyLeft", () => {
+  const checkTotal = (total: number, records = erp, ...earlier: EarlierInvoice[]) =>
+    check(rules.purchaseOrderHasMoneyLeft, { total: field(total) }, records, earlier);
+
+  test("up to 50 over passes, one paisa more does not", () => {
+    expect(checkTotal(11_850_00, withPast)).toEqual(PASS);
+    expect(checkTotal(11_850_01, withPast)).toEqual(["human", "PO_MONEY_USED_UP"]);
+    expect(checkTotal(11_850_01, erp, earlierHalf)).toEqual(["human", "PO_MONEY_USED_UP"]);
+  });
+  test("half paid in the past + two new halves: only this rule stops the second", () => {
+    const invoice = { ...goodInvoice, ...halfInvoice, gst: field(1_800_00) };
+    const notPassed = rules.RULES.map((rule) => rule({ invoice, erp: withPast, earlierInvoices: [earlierHalf] }))
+      .filter((r) => r.result !== "pass");
+    expect(notPassed.map((r) => r.reasonCode)).toEqual(["PO_MONEY_USED_UP"]);
+  });
+  test("an invoice in both places counts once, with the larger amount", () => {
+    const samePayment = { ...earlierHalf, invoiceKey: "VND-101:APXOLD" };
+    expect(checkTotal(11_800_00, withPast, samePayment)).toEqual(PASS);
+    expect(checkTotal(11_800_00, withPast, { ...samePayment, total: 11_850_01 })).toEqual(["human", "PO_MONEY_USED_UP"]);
+  });
+  test("two earlier invoices without a key both count", () => {
+    const noKey = { ...earlierHalf, invoiceKey: null };
+    expect(checkTotal(11_800_00, erp, noKey, { ...noKey, id: 2 })).toEqual(["human", "PO_MONEY_USED_UP"]);
+  });
+  test("rejected invoices don't count", () => {
+    expect(checkTotal(23_600_00, erp, { ...earlierHalf, decision: "REJECT" })).toEqual(PASS);
+  });
+  test("an earlier invoice with an unknown total", () => {
+    expect(checkTotal(1_00, erp, { ...earlierHalf, total: null })).toEqual(["human", "EARLIER_TOTAL_UNKNOWN"]);
+  });
+  test.each([{ poNumber: null }, { total: null }])("can't be checked %#", (changes) => {
+    expect(check(rules.purchaseOrderHasMoneyLeft, changes)).toEqual(["human", "PO_MONEY_NOT_CHECKED"]);
   });
 });

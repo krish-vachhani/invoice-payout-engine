@@ -38,7 +38,7 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 - Suspended vendor, unknown vendor, closed PO, PO number that does not exist, PO of another vendor → REJECT.
 - Unit price over the PO, item not on the PO, or total over the PO by more than 50 → HUMAN.
 - Match items to the PO by SKU. No SKU on the invoice → by description.
-- `past_payouts.json` has no quantities, so compare amounts: past payouts on the PO + this total over the PO total by more than 50 → HUMAN.
+- `past_payouts.json` has no quantities, so compare amounts: past payouts on the PO + earlier invoices in our database that were not rejected (each invoice key counted once) + this total, over the PO total by more than 50 → HUMAN.
 - Two different invoices together pass the quantity of one PO → HUMAN for the later one (files 02 and 12). Both can be genuine. Count every earlier invoice that was not rejected, also those waiting for a human.
 - Clearly not an invoice → REJECT with `NOT_AN_INVOICE`. Not sure → HUMAN.
 - Bank account and IFSC must both be present and both match `vendors.json`. Missing or different → HUMAN.
@@ -55,7 +55,7 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 - Two SQLite tables: `invoices` = every invoice processed, with its first file name, content hash, PO quantities, total, decision. `payouts` = approved only, UNIQUE key.
 - `past_payouts.json` = payments from before this program. Read only. "Already paid" means there OR in our database.
 - Seen this key before? Same file (same name AND same content hash) → a re-run: same decision, no new payout. Anything else, including same name with different content → duplicate rules above.
-- PO quantity check: count only invoices first recorded before this one, never itself or later ones, or a re-run changes the decision. If an earlier invoice on the PO is still with a human, the later one goes to a human too, and its reason names the earlier invoice.
+- PO quantity check: count only invoices first recorded before this one, never itself or later ones, or a re-run changes the decision. Earlier invoices still with a human count too. Only when the quantities together are over the PO, or an earlier invoice's quantities are not known, the later one goes to a human, and its reason names the earlier invoice.
 - Two runs at the same moment: per invoice, do the duplicate check, PO check, decision, and both inserts inside one `BEGIN IMMEDIATE` transaction, with a busy timeout. Read the invoice (LLM call) before the transaction, never inside it.
 - Files run in sorted order, so results are always the same.
 - Running again gives the same decisions and adds no payout. A payout already in the ledger from the same file must not turn into "duplicate".

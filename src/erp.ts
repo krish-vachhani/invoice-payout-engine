@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import type { InvoiceRead } from "./invoice.ts";
+import type { InvoiceItem, InvoiceRead } from "./invoice.ts";
 import { toPaise } from "./money.ts";
 
 const Money = z.number().transform((rupees, check) => {
@@ -43,6 +43,7 @@ const PastPayout = z.object({
 
 export type Vendor = z.infer<typeof Vendor>;
 export type PurchaseOrder = z.infer<typeof PurchaseOrder>;
+export type PurchaseOrderItem = PurchaseOrder["items"][number];
 export type PastPayout = z.infer<typeof PastPayout>;
 export type Erp = { vendors: Vendor[]; purchaseOrders: PurchaseOrder[]; pastPayouts: PastPayout[] };
 
@@ -72,6 +73,38 @@ export function findVendor(invoice: InvoiceRead, vendors: Vendor[]): VendorMatch
 
 export function findPurchaseOrder(invoice: InvoiceRead, purchaseOrders: PurchaseOrder[]): PurchaseOrder | null {
   return purchaseOrders.find((po) => po.po_number === invoice.poNumber?.value) ?? null;
+}
+
+export function findPurchaseOrderItem(item: InvoiceItem, po: PurchaseOrder): PurchaseOrderItem | undefined {
+  const { sku, description } = item;
+  if (sku) return po.items.find((poItem) => poItem.sku === sku.value);
+  if (!description) return undefined;
+  return po.items.find((poItem) => simplifyName(poItem.description) === simplifyName(description.value));
+}
+
+export type Quantities = Record<string, number>; // SKU on the PO -> quantity
+
+// null = at least one item could not be counted, so the quantities are not known.
+export function purchaseOrderQuantities(invoice: InvoiceRead, po: PurchaseOrder): Quantities | null {
+  if (invoice.items.length === 0) return null;
+  const quantities: Quantities = {};
+  for (const item of invoice.items) {
+    const poItem = findPurchaseOrderItem(item, po);
+    if (!poItem || !item.qty) return null;
+    quantities[poItem.sku] = (quantities[poItem.sku] ?? 0) + item.qty.value;
+  }
+  return quantities;
+}
+
+// The same bill gets the same key, also when it is typed differently: "bp-2026 0519" -> "VND-103:BP20260519"
+export function makeKey(vendorId: string, invoiceNumber: string): string | null {
+  const cleaned = invoiceNumber.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return cleaned ? `${vendorId}:${cleaned}` : null;
+}
+
+export function invoiceKey(invoice: InvoiceRead, vendors: Vendor[]): string | null {
+  const match = findVendor(invoice, vendors);
+  return match && invoice.invoiceNumber ? makeKey(match.vendor.vendor_id, invoice.invoiceNumber.value) : null;
 }
 
 export function simplifyName(name: string): string {
