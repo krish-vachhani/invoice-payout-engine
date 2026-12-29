@@ -49,6 +49,7 @@ file → reader (LLM or offline) → check against the text → rules → decisi
 - `past_payouts.json` = payments from before this program. Read only. "Already paid" means there OR in our database.
 - Seen this key before? Same file (same name AND same content hash) → a re-run: same decision, no new payout. Anything else, including same name with different content → duplicate rules above.
 - PO quantity check: count only invoices first recorded before this one, never itself or later ones, or a re-run changes the decision. If an earlier invoice on the PO is still with a human, the later one goes to a human too, and its reason names the earlier invoice.
+- Two runs at the same moment: per invoice, do the duplicate check, PO check, decision, and both inserts inside one `BEGIN IMMEDIATE` transaction, with a busy timeout. Read the invoice (LLM call) before the transaction, never inside it.
 - Files run in sorted order, so results are always the same.
 - Running again gives the same decisions and adds no payout. A payout already in the ledger from the same file must not turn into "duplicate".
 
